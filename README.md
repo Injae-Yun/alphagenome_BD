@@ -1,14 +1,20 @@
 # alphagenome_BD
 
-**AlphaGenome 2**로 알츠하이머(AD)·파킨슨(PD) 위험 변이가 **어느 뇌 세포에서, 어떤 유전자를, 어느 방향으로** 바꾸는지 예측하고, 예측 결과를 독립적인 실험 데이터(MPRA, 세포 유형별 eQTL)로 검증하는 프로젝트입니다.
+**질문: AlphaGenome 2의 세포 유형 해상도는 AD/PD 위험 변이 해석에서 AG1의 null 결과를 뒤집는가?**
+
+[Choi & Jeong (medRxiv, 2026-10)](https://sciety.org/articles/activity/10.64898/2026.10.07.26364928)은 AG1 기반 AlphaGenome Atlas 점수가 AD 미세매핑 결과(PIP)와 거의 상관이 없다고 보고했습니다(ρ=0.018). 이 프로젝트는 같은 분석을 재현한 뒤, 뇌 세포 유형 조건을 쓰는 **AlphaGenome 2**와 뇌 특화 모델(ChromBPNet 등)을 같은 정답 세트(미세매핑, MPRA, 뇌 세포 eQTL)로 비교합니다. AlphaGenome을 적용한 선행 연구가 없는 **파킨슨(PD)**도 함께 다룹니다.
 
 ## 진행 상황
 
 - [x] 조사: [docs/research.md](docs/research.md)
 - [x] 검증 설계: [docs/validation.md](docs/validation.md)
+- [x] 레퍼런스 조사: [docs/references.md](docs/references.md)
 - [x] Tier 1 양성 대조군: [docs/tier1_results.md](docs/tier1_results.md)
   - BIN1 rs6733839: 미세아교세포 특이적 BIN1 증가 예측. 문헌과 일치한다.
-- [ ] 배경 분포 기반 점수 정규화
+- [x] AD/PD credible set 수집 (Open Targets, SuSiE-inf)
+- [x] AG1 Atlas 기준선. Choi & Jeong의 null 결과를 재현했다: [docs/02_atlas_baseline.md](docs/02_atlas_baseline.md)
+- [ ] 교란 요인 통제 (TSS 거리, 코딩 변이)
+- [ ] AG2 뇌 세포 조건 점수화 및 비교
 - [ ] Tier 2: MPRA (Cooper 2022) 벤치마크
 - [ ] Tier 3: 뇌 세포 eQTL (Bryois 2022 / Fujita 2024) 벤치마크
 
@@ -19,6 +25,9 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 cp .env.example .env   # ALPHAGENOME_API_KEY 입력 (https://alphagenome.google/api)
 .venv/Scripts/python scripts/list_conditions.py
 .venv/Scripts/python scripts/tier1_positive_controls.py
+.venv/Scripts/python scripts/fetch_credible_sets.py
+.venv/Scripts/python scripts/atlas_scores.py
+.venv/Scripts/python scripts/eval_atlas_baseline.py
 ```
 
 > 연구 및 학습 목적의 프로젝트입니다. 의료 진단에 사용할 수 없습니다.

@@ -6,3 +6,5 @@ __pycache__/
 data/raw/
 data/cache/
 .omc/
+# Raw AlphaGenome outputs: keep local until terms on redistribution are confirmed
+data/results/

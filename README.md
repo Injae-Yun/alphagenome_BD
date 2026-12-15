@@ -1,6 +1,6 @@
 # alphagenome_BD
 
-**질문: AlphaGenome 2의 세포 유형 해상도는 AD/PD 위험 변이 해석에서 AG1의 null 결과를 뒤집는가?**
+**질문: AlphaGenome 2의 세포 유형 해상도는 AD/PD 위험 변이 해석에서 AG1의 약한 결과(Choi & Jeong 2026: PIP 추적 ρ=0.018)를 뒤집는가?**
 
 [Choi & Jeong (medRxiv, 2026-10)](https://sciety.org/articles/activity/10.64898/2026.10.07.26364928)은 AG1 기반 AlphaGenome Atlas 점수가 AD 미세매핑 결과(PIP)와 거의 상관이 없다고 보고했습니다(ρ=0.018). 이 프로젝트는 같은 분석을 재현한 뒤, 뇌 세포 유형 조건을 쓰는 **AlphaGenome 2**와 뇌 특화 모델(ChromBPNet 등)을 같은 정답 세트(미세매핑, MPRA, 뇌 세포 eQTL)로 비교합니다. AlphaGenome을 적용한 선행 연구가 없는 **파킨슨(PD)**도 함께 다룹니다.
 
@@ -13,8 +13,8 @@
   - BIN1 rs6733839: 미세아교세포 특이적 BIN1 증가 예측. 문헌과 일치한다.
 - [x] AD/PD credible set 수집 (Open Targets, SuSiE-inf)
 - [x] AG1 Atlas 기준선과 교란 요인 통제 (TSS 거리, 코딩 변이, 순열 null): [docs/02_atlas_baseline.md](docs/02_atlas_baseline.md)
-  - Choi & Jeong의 null 결과를 대체로 재현했다. 예외는 AD DNase 점수의 top-1 0.50 (무작위 0.27, p=0.006)이다.
-- [x] AG2 파일럿: credible set 36개, 변이 170개, 세포 조건 6개 → AD에서는 AG1 null 유지, PD는 시사점만: [docs/03_ag2_pilot.md](docs/03_ag2_pilot.md)
+  - Choi & Jeong의 약한 결과를 대체로 재현했다(그들도 완전한 null은 아니고 ρ=0.018, p=0.003의 약한 신호였다). 예외는 AD DNase 점수의 top-1 0.50 (무작위 0.27, p=0.006)이다.
+- [x] AG2 파일럿: credible set 36개, 변이 170개, 세포 조건 6개 → AD에서는 AG1과 차이 없음, PD는 시사점만: [docs/03_ag2_pilot.md](docs/03_ag2_pilot.md)
 - [x] 2단계 set 보강: AD 8개·PD 6개 GWAS를 합쳐 최대 PIP ≥ 0.5인 set만 (AD 38·PD 11) → 여전히 신호 없음: [docs/04_stage2_and_mpra.md](docs/04_stage2_and_mpra.md)
 - [x] Tier 2: MPRA (Bond 2024, THP-1) 벤치마크 → AG1 bulk ATAC AUROC 0.81, AG2 미세아교세포 scATAC 0.74, 미세아교세포−간세포 0.60. 세포 해상도의 추가 기여는 미미: 같은 문서
 - [ ] Tier 2b: 효과 방향(부호) 일치율 (부호 있는 AG2 피처 필요)

@@ -32,7 +32,7 @@ query($id: String!, $idx: Int!) {
       count
       rows {
         posteriorProbability is95CredibleSet is99CredibleSet beta
-        variant { id rsIds chromosome position referenceAllele alternateAllele }
+        variant { id rsIds chromosome position referenceAllele alternateAllele mostSevereConsequence { label } }
       }
     }
   }
@@ -78,6 +78,7 @@ for disease, sid in STUDIES.items():
                     variant_id=var['id'], rsid=(var['rsIds'] or [None])[0],
                     chrom='chr' + var['chromosome'], pos=var['position'],
                     ref=var['referenceAllele'], alt=var['alternateAllele'],
+                    consequence=(var.get('mostSevereConsequence') or {}).get('label'),
                     pip=v['posteriorProbability'], beta=v['beta'],
                     cs95=v['is95CredibleSet'], cs99=v['is99CredibleSet'],
                     method=s['finemappingMethod'],

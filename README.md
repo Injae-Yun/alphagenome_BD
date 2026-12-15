@@ -12,9 +12,9 @@
 - [x] Tier 1 양성 대조군: [docs/tier1_results.md](docs/tier1_results.md)
   - BIN1 rs6733839: 미세아교세포 특이적 BIN1 증가 예측. 문헌과 일치한다.
 - [x] AD/PD credible set 수집 (Open Targets, SuSiE-inf)
-- [x] AG1 Atlas 기준선. Choi & Jeong의 null 결과를 재현했다: [docs/02_atlas_baseline.md](docs/02_atlas_baseline.md)
-- [ ] 교란 요인 통제 (TSS 거리, 코딩 변이)
-- [ ] AG2 뇌 세포 조건 점수화 및 비교
+- [x] AG1 Atlas 기준선과 교란 요인 통제 (TSS 거리, 코딩 변이, 순열 null): [docs/02_atlas_baseline.md](docs/02_atlas_baseline.md)
+  - Choi & Jeong의 null 결과를 대체로 재현했다. 예외는 AD DNase 점수의 top-1 0.50 (무작위 0.27, p=0.006)이다.
+- [ ] AG2 파일럿: credible set 36개, 변이 170개, 세포 조건 6개 (호출 간격을 둔 큐로 실행 중)
 - [ ] Tier 2: MPRA (Cooper 2022) 벤치마크
 - [ ] Tier 3: 뇌 세포 eQTL (Bryois 2022 / Fujita 2024) 벤치마크
 

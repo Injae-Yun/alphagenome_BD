@@ -1,0 +1,110 @@
+"""Paced, resumable AG2 variant scoring queue.
+
+Each (variant, condition) job is one API call. Results are cached per job under
+data/cache/ag2/, so the queue can be stopped and restarted at any time.
+
+Pacing (to avoid bursty traffic):
+  - random wait of --min-wait..--max-wait seconds between calls
+  - at most --hourly-cap calls per rolling hour and --daily-cap per rolling day
+  - exponential backoff on errors; stops after --max-errors consecutive failures
+"""
+import argparse
+import collections
+import logging
+import random
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from agbd.client import ROOT, create_model
+from alphagenome.data import genome
+from alphagenome.models.v2 import dna_client, variant_scorers
+
+CONDITIONS = {
+    'UBERON:0009834_CL:0000129': 'DLPFC microglia',
+    'UBERON:0009834_CL:0000127': 'DLPFC astrocyte',
+    'UBERON:0009834_CL:0000679': 'DLPFC glutamatergic neuron',
+    'UBERON:0009834_CL:0000128': 'DLPFC oligodendrocyte',
+    'UBERON:0001891_CL:0000700': 'midbrain dopaminergic neuron',
+    'CL:0000182': 'hepatocyte (negative control)',
+}
+SCORER_KEYS = ('SC_GENE_EXPRESSION', 'RNA_SEQ', 'SC_ATAC')
+CACHE = ROOT / 'data' / 'cache' / 'ag2'
+
+p = argparse.ArgumentParser()
+p.add_argument('--variants', default=str(ROOT / 'data' / 'ag2_pilot_variants.csv'))
+p.add_argument('--min-wait', type=float, default=20)
+p.add_argument('--max-wait', type=float, default=40)
+p.add_argument('--hourly-cap', type=int, default=100)
+p.add_argument('--daily-cap', type=int, default=800)
+p.add_argument('--max-calls', type=int, default=None, help='stop after this many calls (for testing)')
+p.add_argument('--max-errors', type=int, default=5)
+args = p.parse_args()
+
+CACHE.mkdir(parents=True, exist_ok=True)
+log_path = ROOT / 'data' / 'cache' / 'ag2_queue.log'
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s',
+                    handlers=[logging.FileHandler(log_path, encoding='utf-8'), logging.StreamHandler()])
+log = logging.getLogger()
+
+
+def job_path(variant_id, cond):
+    return CACHE / f"{variant_id}__{cond.replace(':', '-')}.parquet"
+
+
+variants = pd.read_csv(args.variants)
+jobs = [(r, c) for r in variants.itertuples() for c in CONDITIONS if not job_path(r.variant_id, c).exists()]
+random.Random(0).shuffle(jobs)  # spread loci/conditions over time
+log.info(f'{len(jobs)} jobs pending ({len(variants)} variants x {len(CONDITIONS)} conditions)')
+
+model = create_model()
+scorers = [variant_scorers.RECOMMENDED_VARIANT_SCORERS[k] for k in SCORER_KEYS]
+calls = collections.deque()  # timestamps of recent calls
+done = errors = 0
+
+for r, cond in jobs:
+    if args.max_calls is not None and done >= args.max_calls:
+        break
+    while True:  # respect rolling caps
+        now = time.time()
+        while calls and now - calls[0] > 86400:
+            calls.popleft()
+        in_hour = sum(1 for t in calls if now - t < 3600)
+        if len(calls) >= args.daily_cap:
+            wait = 86400 - (now - calls[0]) + 1
+        elif in_hour >= args.hourly_cap:
+            wait = 3600 - (now - [t for t in calls if now - t < 3600][0]) + 1
+        else:
+            break
+        log.info(f'cap reached; sleeping {wait / 60:.1f} min')
+        time.sleep(wait)
+
+    variant = genome.Variant(chromosome=r.chrom, position=int(r.pos),
+                             reference_bases=r.ref, alternate_bases=r.alt)
+    interval = variant.reference_interval.resize(dna_client.SEQUENCE_LENGTH_1MB)
+    try:
+        calls.append(time.time())
+        scores = model.score_variant(interval=interval, variant=variant,
+                                     variant_scorers=scorers, condition=cond)
+        df = variant_scorers.tidy_scores([scores])
+        df['variant_key'], df['condition'] = r.variant_id, cond
+        df.astype({c: str for c in df.columns if df[c].dtype == object}).to_parquet(job_path(r.variant_id, cond))
+        done += 1
+        errors = 0
+        log.info(f'[{done}] {r.variant_id} / {CONDITIONS[cond]} ok')
+    except Exception as e:  # noqa: BLE001 - log and back off on any API failure
+        errors += 1
+        backoff = min(300 * 2 ** (errors - 1), 3600)
+        log.warning(f'{r.variant_id} / {cond} failed ({type(e).__name__}: {str(e)[:200]}); '
+                    f'backoff {backoff / 60:.0f} min [{errors}/{args.max_errors}]')
+        if errors >= args.max_errors:
+            log.error('too many consecutive errors; stopping')
+            break
+        time.sleep(backoff)
+        continue
+    time.sleep(random.uniform(args.min_wait, args.max_wait))
+
+log.info(f'finished: {done} calls this run')

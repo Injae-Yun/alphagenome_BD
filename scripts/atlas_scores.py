@@ -16,7 +16,10 @@ from alphagenome.data import genome
 BRAIN = 'brain|neur|astrocyte|microglia|cortex|cerebell|hippocamp|nigra|caudate|putamen|spinal|glia'
 SCORERS = ['AVI_SCORE', 'RNA_SEQ', 'DNASE', 'ATAC', 'CAGE']
 
-cs = pd.read_csv(ROOT / 'data' / 'credible_sets.csv')
+# usage: atlas_scores.py [input_csv] [output_csv]  (defaults: pilot credible sets -> atlas_features.csv)
+IN = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'data' / 'credible_sets.csv'
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'data' / 'results' / 'atlas_features.csv'
+cs = pd.read_csv(IN)
 snv = cs[(cs.ref.str.len() == 1) & (cs.alt.str.len() == 1)].drop_duplicates('variant_id')
 variants = [genome.Variant(r.chrom, int(r.pos), r.ref, r.alt) for r in snv.itertuples()]
 print(f'{len(variants)} SNVs ({len(cs.variant_id.unique()) - len(variants)} indels skipped)', flush=True)
@@ -46,7 +49,7 @@ for i in range(0, len(variants), 500):
 
 out = pd.concat([pd.concat(v).groupby(level=0).first() for v in feats.values()], axis=1)
 out.index.name = 'atlas_variant'
-path = ROOT / 'data' / 'results' / 'atlas_features.csv'
+path = OUT
 path.parent.mkdir(parents=True, exist_ok=True)
 out.to_csv(path)
 print(out.shape, out.index[:3].tolist())

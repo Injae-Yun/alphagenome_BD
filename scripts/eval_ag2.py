@@ -4,13 +4,16 @@ Safe to run while the queue is still filling: each score is evaluated only on
 credible sets where every variant has that score, and the AG1 scores are
 evaluated on exactly the same sets so the comparison stays paired.
 """
+import argparse
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from agbd.annotate import load_tss, nearest_tss
 from agbd.ag2 import CONDITIONS, condition_features, load_cache, variant_features
 from agbd.client import ROOT
 from agbd.evaluate import evaluate_score, top1_family
@@ -18,9 +21,26 @@ from agbd.evaluate import evaluate_score, top1_family
 AG1_SCORES = ['tss_proximity', 'avi_quantile', 'dnase_maxq_all', 'dnase_maxq_brain', 'rna_seq_maxq_all']
 N_PERM = 500
 
-pilot = pd.read_csv(ROOT / 'data' / 'ag2_pilot_variants.csv')
-ag1 = pd.read_csv(ROOT / 'data' / 'results' / 'variants_annotated.csv') \
-        .drop_duplicates('variant_id').set_index('variant_id')[AG1_SCORES]
+ap = argparse.ArgumentParser()
+ap.add_argument('--sets', default=str(ROOT / 'data' / 'ag2_pilot_variants.csv'),
+                help='variant table with disease, study_locus_id, variant_id, chrom, pos, ref, alt, pip')
+ap.add_argument('--atlas', default=str(ROOT / 'data' / 'results' / 'atlas_features.csv'),
+                help='AG1/Atlas features keyed by atlas_variant (chrN:pos:ref>alt)')
+ap.add_argument('--min-pip-max', type=float, default=0, help='keep only sets whose max PIP >= this')
+ap.add_argument('--tag', default='', help='suffix for results files')
+args = ap.parse_args()
+
+pilot = pd.read_csv(args.sets)
+if args.min_pip_max:
+    pilot = pilot[pilot.groupby('study_locus_id').pip.transform('max') >= args.min_pip_max]
+pilot['atlas_variant'] = pilot.chrom + ':' + pilot.pos.astype(str) + ':' + pilot.ref + '>' + pilot.alt
+atlas = pd.read_csv(args.atlas).set_index('atlas_variant')
+pilot = pilot.join(atlas, on='atlas_variant')
+pilot = nearest_tss(pilot.drop(columns=['tss_distance', 'tss_gene'], errors='ignore'),
+                    load_tss(ROOT / 'data' / 'raw' / 'gencode.v46.annotation.gtf.gz.feather'))
+pilot['tss_proximity'] = -np.log10(pilot.tss_distance + 1)
+ag1 = pilot.drop_duplicates('variant_id').set_index('variant_id')[AG1_SCORES]
+pilot = pilot.drop(columns=AG1_SCORES)
 raw = load_cache(ROOT / 'data' / 'cache' / 'ag2')
 cond = condition_features(raw)
 feat = variant_features(cond)
@@ -59,7 +79,7 @@ else:
     print('\nPaired top-1 (same credible sets):')
     print(res.round(3).sort_values(['disease', 'ag2_top1'], ascending=[True, False]).to_string(index=False))
     (ROOT / 'results').mkdir(exist_ok=True)
-    res.round(4).to_csv(ROOT / 'results' / 'ag2_vs_ag1_top1.csv', index=False)
+    res.round(4).to_csv(ROOT / 'results' / f'ag2_vs_ag1_top1{args.tag}.csv', index=False)
 
 # --- multiple-testing check: best AG2 score vs a max-over-scores null ---------
 # Only meaningful once every AG2 score is present on the same sets (i.e. the queue is done).
@@ -74,7 +94,7 @@ if full.sum() and df[full].groupby('disease').study_locus_id.nunique().min() >= 
     fam = pd.concat(fam, ignore_index=True)
     print(fam[['disease', 'family', 'score', 'n_sets', 'top1_random', 'top1', 'p', 'p_family']]
           .round(3).to_string(index=False))
-    fam.round(4).to_csv(ROOT / 'results' / 'ag2_top1_familywise.csv', index=False)
+    fam.round(4).to_csv(ROOT / 'results' / f'ag2_top1_familywise{args.tag}.csv', index=False)
 
 # --- interim descriptive checks (work with partial data) ---------------------
 print('\nAG1 vs AG2 agreement (Spearman over scored variants):')

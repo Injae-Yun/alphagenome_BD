@@ -56,13 +56,21 @@ def job_path(variant_id, cond):
 
 
 variants = pd.read_csv(args.variants)
+# Finish one credible set (all variants x conditions) before moving to the next, so
+# partial results are already evaluable; sets are visited in a fixed random order.
+set_order = list(variants.study_locus_id.unique())
+random.Random(0).shuffle(set_order)
+rank = {k: i for i, k in enumerate(set_order)}
+variants = variants.assign(_o=variants.study_locus_id.map(rank)).sort_values(['_o', 'pip'], ascending=[True, False])
 jobs = [(r, c) for r in variants.itertuples() for c in CONDITIONS if not job_path(r.variant_id, c).exists()]
-random.Random(0).shuffle(jobs)  # spread loci/conditions over time
 log.info(f'{len(jobs)} jobs pending ({len(variants)} variants x {len(CONDITIONS)} conditions)')
 
 model = create_model()
 scorers = [variant_scorers.RECOMMENDED_VARIANT_SCORERS[k] for k in SCORER_KEYS]
-calls = collections.deque()  # timestamps of recent calls
+# Timestamps of recent calls, seeded from cache file times so caps survive restarts.
+calls = collections.deque(sorted(t for t in (f.stat().st_mtime for f in CACHE.glob('*.parquet'))
+                                 if time.time() - t < 86400))
+log.info(f'{len(calls)} calls already made in the last 24h')
 done = errors = 0
 
 for r, cond in jobs:
@@ -91,7 +99,9 @@ for r, cond in jobs:
                                      variant_scorers=scorers, condition=cond)
         df = variant_scorers.tidy_scores([scores])
         df['variant_key'], df['condition'] = r.variant_id, cond
-        df.astype({c: str for c in df.columns if df[c].dtype == object}).to_parquet(job_path(r.variant_id, cond))
+        tmp = job_path(r.variant_id, cond).with_suffix('.tmp')
+        df.astype({c: str for c in df.columns if df[c].dtype == object}).to_parquet(tmp)
+        tmp.replace(job_path(r.variant_id, cond))  # atomic: a killed run never leaves a partial file
         done += 1
         errors = 0
         log.info(f'[{done}] {r.variant_id} / {CONDITIONS[cond]} ok')

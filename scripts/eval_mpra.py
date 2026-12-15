@@ -70,7 +70,11 @@ if raw.empty:
     sys.exit()
 feat = variant_features(condition_features(raw))
 d = sub.join(feat, on='variant_id').join(sk.set_index('variant_id')[AG1 + ['abs_skew']], on='variant_id')
-ag2 = [c for c in feat.columns if c.startswith('ag2_') and d[c].notna().any()]
+ag2 = [c for c in feat.columns if c.startswith('ag2_') and d[c].notna().mean() >= 0.9]  # only conditions run on this subset
+for out in ['scatac', 'scexpr', 'rna']:  # cell-specificity: does microglia add anything over the control cell?
+    if {f'ag2_{out}_microglia', f'ag2_{out}_hepatocyte'} <= set(d.columns):
+        d[f'ag2_{out}_microglia_minus_liver'] = d[f'ag2_{out}_microglia'] - d[f'ag2_{out}_hepatocyte']
+        ag2.append(f'ag2_{out}_microglia_minus_liver')
 done = d[ag2].notna().all(axis=1) if ag2 else pd.Series(False, index=d.index)
 print(f'\nAG2 subset: {done.sum()}/{len(d)} variants fully scored '
       f'({d[done].group.value_counts().to_dict()})')

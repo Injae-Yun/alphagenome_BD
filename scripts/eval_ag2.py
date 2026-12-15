@@ -42,6 +42,7 @@ pilot['tss_proximity'] = -np.log10(pilot.tss_distance + 1)
 ag1 = pilot.drop_duplicates('variant_id').set_index('variant_id')[AG1_SCORES]
 pilot = pilot.drop(columns=AG1_SCORES)
 raw = load_cache(ROOT / 'data' / 'cache' / 'ag2')
+raw = raw[raw.variant_key.isin(pilot.variant_id)]  # cache also holds other variant sets
 cond = condition_features(raw)
 feat = variant_features(cond)
 df = pilot.join(ag1, on='variant_id').join(feat, on='variant_id')

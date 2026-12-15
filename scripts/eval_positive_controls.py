@@ -92,6 +92,31 @@ for out, g in s1_exp.groupby('output_type'):
     print(g.sort_values('pctile', ascending=False)[['rsid', 'target_gene', 'cell', 'max_abs', 'pctile']]
           .round(3).to_string(index=False))
 
+# ---------- S1b: the same question for AG1/Atlas, which has no cell conditioning -------
+AG1 = ['avi_quantile', 'rna_seq_maxq_all', 'cage_maxq_all', 'dnase_maxq_all',
+       'dnase_maxq_brain', 'atac_maxq_all']
+atlas_files = {'poscon': 'atlas_features_poscon.csv', 'background': 'atlas_features.csv',
+               'background_stage2': 'atlas_features_stage2.csv'}
+atlas = {k: pd.read_csv(ROOT / 'data' / 'results' / v, index_col=0)
+         for k, v in atlas_files.items() if (ROOT / 'data' / 'results' / v).exists()}
+if 'poscon' in atlas:
+    key = pc.assign(atlas_variant=pc.chrom + ':' + pc.pos.astype(str) + ':' + pc.ref + '>' + pc.alt)
+    a_pc = key.join(atlas['poscon'], on='atlas_variant')
+    a_bg = pd.concat([v for k, v in atlas.items() if k.startswith('background')])
+    a_bg = a_bg[~a_bg.index.isin(key.atlas_variant)]
+    print('\n' + '-' * 100)
+    print(f'S1b. AG1/Atlas on the same variants (background: {len(a_bg)} AD/PD credible-set variants)')
+    print('-' * 100)
+    have = [c for c in AG1 if c in a_pc.columns and a_pc[c].notna().any()]
+    pct = pd.DataFrame({c: [(a_bg[c].dropna() < v).mean() if pd.notna(v) else np.nan
+                            for v in a_pc[c]] for c in have}, index=a_pc.rsid)
+    print(pct.round(3).to_string())
+    print('median percentile per score:')
+    print(pct.median().round(3).to_string())
+else:
+    print('\n(AG1/Atlas skipped: run atlas_scores.py data/positive_controls.csv '
+          'data/results/atlas_features_poscon.csv)')
+
 # ---------- S2: is the published target gene ranked top, with the published sign? ------
 expr = raw[raw.output_type.isin(EXPR) & raw.variant_key.isin(pc.variant_id)]
 gene = (expr.assign(a=expr.raw_score.abs())

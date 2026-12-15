@@ -1,5 +1,7 @@
 # 2단계: set 보강(PIP 정답) + MPRA(실험 정답)
 
+> **정정 (같은 날 추가):** 아래 MPRA 결과는 Bond 2024 THP-1 데이터에 한정된다. Lee 2025 미세아교세포 MPRA(Choi & Jeong이 쓴 데이터)에서는 AG1 접근성 점수도 AG2도 AUROC 0.5였다. `docs/05_lee_microglia_mpra.md` 참조.
+
 실행일: 2026-12-15. 스크립트: `build_highconf_sets.py`, `eval_ag2.py --sets ... --tag _stage2`, `mpra_bond_skew.py`, `eval_mpra.py`.
 수치: `results/ag2_top1_familywise_stage2.csv`, `results/ag2_vs_ag1_top1_stage2.csv`, `results/mpra_bond2024_auroc.csv`.
 

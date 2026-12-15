@@ -16,7 +16,8 @@
   - Choi & Jeong의 약한 결과를 대체로 재현했다(그들도 완전한 null은 아니고 ρ=0.018, p=0.003의 약한 신호였다). 예외는 AD DNase 점수의 top-1 0.50 (무작위 0.27, p=0.006)이다.
 - [x] AG2 파일럿: credible set 36개, 변이 170개, 세포 조건 6개 → AD에서는 AG1과 차이 없음, PD는 시사점만: [docs/03_ag2_pilot.md](docs/03_ag2_pilot.md)
 - [x] 2단계 set 보강: AD 8개·PD 6개 GWAS를 합쳐 최대 PIP ≥ 0.5인 set만 (AD 38·PD 11) → 여전히 신호 없음: [docs/04_stage2_and_mpra.md](docs/04_stage2_and_mpra.md)
-- [x] Tier 2: MPRA (Bond 2024, THP-1) 벤치마크 → AG1 bulk ATAC AUROC 0.81, AG2 미세아교세포 scATAC 0.74, 미세아교세포−간세포 0.60. 세포 해상도의 추가 기여는 미미: 같은 문서
+- [x] Tier 2: MPRA (Bond 2024, THP-1) 벤치마크 → AG1 bulk ATAC AUROC 0.81, AG2 미세아교세포 scATAC 0.74, 미세아교세포−간세포 0.60. 세포 해상도의 추가 기여는 미미 (단, 이 결과는 THP-1 데이터에 한정됨, docs/05 참조): 같은 문서
+- [x] Tier 2 재검증: Lee 2025 미세아교세포 MPRA(Choi & Jeong이 쓴 데이터) → iPSC 미세아교세포에서는 AG1 접근성·AG2 모두 AUROC 0.5. Bond 결과는 THP-1 한정: [docs/05_lee_microglia_mpra.md](docs/05_lee_microglia_mpra.md)
 - [ ] Tier 2b: 효과 방향(부호) 일치율 (부호 있는 AG2 피처 필요)
 - [ ] Tier 2c: Cooper 2022 MPRA
 - [ ] Tier 3: 뇌 세포 eQTL (Bryois 2022 / Fujita 2024) 벤치마크

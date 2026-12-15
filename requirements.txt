@@ -3,3 +3,4 @@ python-dotenv
 pandas
 scipy
 scikit-learn
+pyliftover

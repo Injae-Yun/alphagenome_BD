@@ -42,7 +42,12 @@ p.add_argument('--hourly-cap', type=int, default=400)
 p.add_argument('--daily-cap', type=int, default=3000)
 p.add_argument('--max-calls', type=int, default=None, help='stop after this many calls (for testing)')
 p.add_argument('--max-errors', type=int, default=5)
+p.add_argument('--conditions', default=None,
+               help='comma-separated substrings of condition names to run, e.g. "microglia,hepatocyte" (default: all)')
 args = p.parse_args()
+if args.conditions:
+    want = [w.strip().lower() for w in args.conditions.split(',')]
+    CONDITIONS = {k: v for k, v in CONDITIONS.items() if any(w in v.lower() for w in want)}
 
 CACHE.mkdir(parents=True, exist_ok=True)
 log_path = ROOT / 'data' / 'cache' / 'ag2_queue.log'

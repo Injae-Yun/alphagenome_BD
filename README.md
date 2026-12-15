@@ -14,7 +14,7 @@
 - [x] AD/PD credible set 수집 (Open Targets, SuSiE-inf)
 - [x] AG1 Atlas 기준선과 교란 요인 통제 (TSS 거리, 코딩 변이, 순열 null): [docs/02_atlas_baseline.md](docs/02_atlas_baseline.md)
   - Choi & Jeong의 null 결과를 대체로 재현했다. 예외는 AD DNase 점수의 top-1 0.50 (무작위 0.27, p=0.006)이다.
-- [ ] AG2 파일럿: credible set 36개, 변이 170개, 세포 조건 6개 (호출 간격을 둔 큐로 실행 중)
+- [x] AG2 파일럿: credible set 36개, 변이 170개, 세포 조건 6개 → AD에서는 AG1 null 유지, PD는 시사점만: [docs/03_ag2_pilot.md](docs/03_ag2_pilot.md)
 - [ ] Tier 2: MPRA (Cooper 2022) 벤치마크
 - [ ] Tier 3: 뇌 세포 eQTL (Bryois 2022 / Fujita 2024) 벤치마크
 

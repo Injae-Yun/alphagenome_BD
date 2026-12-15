@@ -13,7 +13,7 @@ from scipy.stats import spearmanr
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from agbd.ag2 import CONDITIONS, condition_features, load_cache, variant_features
 from agbd.client import ROOT
-from agbd.evaluate import evaluate_score
+from agbd.evaluate import evaluate_score, top1_family
 
 AG1_SCORES = ['tss_proximity', 'avi_quantile', 'dnase_maxq_all', 'dnase_maxq_brain', 'rna_seq_maxq_all']
 N_PERM = 500
@@ -34,7 +34,8 @@ cov = cond.reset_index().groupby('cell').variant_key.nunique().reindex(list(COND
 print('variants scored per condition:', cov.to_dict())
 
 # --- paired top-1 on complete credible sets ----------------------------------
-ag2_scores = [c for c in feat.columns if c.startswith('ag2_')]
+# drop *_obs features that are all-NaN (that output has no observed track in that condition)
+ag2_scores = [c for c in feat.columns if c.startswith('ag2_') and df[c].notna().any()]
 rows = []
 for s in ag2_scores:
     complete = df.groupby('study_locus_id')[s].transform(lambda x: x.notna().all())
@@ -59,6 +60,21 @@ else:
     print(res.round(3).sort_values(['disease', 'ag2_top1'], ascending=[True, False]).to_string(index=False))
     (ROOT / 'results').mkdir(exist_ok=True)
     res.round(4).to_csv(ROOT / 'results' / 'ag2_vs_ag1_top1.csv', index=False)
+
+# --- multiple-testing check: best AG2 score vs a max-over-scores null ---------
+# Only meaningful once every AG2 score is present on the same sets (i.e. the queue is done).
+full = df.groupby('study_locus_id')[ag2_scores].transform(lambda x: x.notna().all()).all(axis=1)
+if full.sum() and df[full].groupby('disease').study_locus_id.nunique().min() >= 3:
+    print('\nFamily-wise top-1 (shared permutations; p_family = chance the best of all scores does this well):')
+    fam = []
+    for dz, g in df[full].groupby('disease'):
+        a2 = top1_family(g, ag2_scores, n_perm=N_PERM).assign(disease=dz, family=f'AG2 ({len(ag2_scores)} scores)')
+        a1 = top1_family(g, AG1_SCORES, n_perm=N_PERM).assign(disease=dz, family=f'AG1 ({len(AG1_SCORES)} scores)')
+        fam += [a2.nlargest(5, 'top1'), a1.nlargest(2, 'top1')]
+    fam = pd.concat(fam, ignore_index=True)
+    print(fam[['disease', 'family', 'score', 'n_sets', 'top1_random', 'top1', 'p', 'p_family']]
+          .round(3).to_string(index=False))
+    fam.round(4).to_csv(ROOT / 'results' / 'ag2_top1_familywise.csv', index=False)
 
 # --- interim descriptive checks (work with partial data) ---------------------
 print('\nAG1 vs AG2 agreement (Spearman over scored variants):')

@@ -10,9 +10,11 @@ Pacing (to avoid bursty traffic):
 """
 import argparse
 import collections
+import concurrent.futures
 import logging
 import random
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -42,6 +44,7 @@ p.add_argument('--hourly-cap', type=int, default=400)
 p.add_argument('--daily-cap', type=int, default=3000)
 p.add_argument('--max-calls', type=int, default=None, help='stop after this many calls (for testing)')
 p.add_argument('--max-errors', type=int, default=5)
+p.add_argument('--workers', type=int, default=1, help='concurrent worker threads inside one process')
 p.add_argument('--conditions', default=None,
                help='comma-separated substrings of condition names to run, e.g. "microglia,hepatocyte" (default: all)')
 args = p.parse_args()
@@ -75,51 +78,81 @@ scorers = [variant_scorers.RECOMMENDED_VARIANT_SCORERS[k] for k in SCORER_KEYS]
 # Timestamps of recent calls, seeded from cache file times so caps survive restarts.
 calls = collections.deque(sorted(t for t in (f.stat().st_mtime for f in CACHE.glob('*.parquet'))
                                  if time.time() - t < 86400))
-log.info(f'{len(calls)} calls already made in the last 24h')
-done = errors = 0
+log.info(f'{len(calls)} calls already made in the last 24h (workers={args.workers})')
+lock = threading.Lock()
+state = {'done': 0, 'errors': 0, 'stop': False}
+todo = jobs[:args.max_calls] if args.max_calls is not None else jobs
 
-for r, cond in jobs:
-    if args.max_calls is not None and done >= args.max_calls:
-        break
-    while True:  # respect rolling caps
-        now = time.time()
-        while calls and now - calls[0] > 86400:
-            calls.popleft()
-        in_hour = sum(1 for t in calls if now - t < 3600)
-        if len(calls) >= args.daily_cap:
-            wait = 86400 - (now - calls[0]) + 1
-        elif in_hour >= args.hourly_cap:
-            wait = 3600 - (now - [t for t in calls if now - t < 3600][0]) + 1
-        else:
+
+def run_one(item):
+    r, cond = item
+    while True:
+        with lock:
+            if state['stop']:
+                return
+            now = time.time()
+            while calls and now - calls[0] > 86400:
+                calls.popleft()
+            in_hour = [t for t in calls if now - t < 3600]
+            if len(calls) >= args.daily_cap:
+                wait = 86400 - (now - calls[0]) + 1
+            elif len(in_hour) >= args.hourly_cap:
+                wait = 3600 - (now - in_hour[0]) + 1
+            else:
+                calls.append(now)
+                wait = 0
+        if wait <= 0:
             break
         log.info(f'cap reached; sleeping {wait / 60:.1f} min')
         time.sleep(wait)
 
+    if job_path(r.variant_id, cond).exists():
+        return
     variant = genome.Variant(chromosome=r.chrom, position=int(r.pos),
                              reference_bases=r.ref, alternate_bases=r.alt)
     interval = variant.reference_interval.resize(dna_client.SEQUENCE_LENGTH_1MB)
-    try:
-        calls.append(time.time())
-        scores = model.score_variant(interval=interval, variant=variant,
-                                     variant_scorers=scorers, condition=cond)
-        df = variant_scorers.tidy_scores([scores])
-        df['variant_key'], df['condition'] = r.variant_id, cond
-        tmp = job_path(r.variant_id, cond).with_suffix('.tmp')
-        df.astype({c: str for c in df.columns if df[c].dtype == object}).to_parquet(tmp)
-        tmp.replace(job_path(r.variant_id, cond))  # atomic: a killed run never leaves a partial file
-        done += 1
-        errors = 0
-        log.info(f'[{done}] {r.variant_id} / {CONDITIONS[cond]} ok')
-    except Exception as e:  # noqa: BLE001 - log and back off on any API failure
-        errors += 1
-        backoff = min(300 * 2 ** (errors - 1), 3600)
-        log.warning(f'{r.variant_id} / {cond} failed ({type(e).__name__}: {str(e)[:200]}); '
-                    f'backoff {backoff / 60:.0f} min [{errors}/{args.max_errors}]')
-        if errors >= args.max_errors:
-            log.error('too many consecutive errors; stopping')
+    while True:
+        with lock:
+            if state['stop']:
+                return
+        try:
+            scores = model.score_variant(interval=interval, variant=variant,
+                                         variant_scorers=scorers, condition=cond)
+            df = variant_scorers.tidy_scores([scores])
+            df['variant_key'], df['condition'] = r.variant_id, cond
+            tmp = job_path(r.variant_id, cond).with_suffix(f'.{threading.get_ident()}.tmp')
+            df.astype({c: str for c in df.columns if df[c].dtype == object}).to_parquet(tmp)
+            tmp.replace(job_path(r.variant_id, cond))  # atomic: a killed run never leaves a partial file
+            with lock:
+                state['done'] += 1
+                state['errors'] = 0
+                d_now = state['done']
+            if d_now <= 10 or d_now % 25 == 0 or d_now == len(todo):
+                log.info(f'[{d_now}/{len(todo)}] {r.variant_id} / {CONDITIONS[cond]} ok')
             break
-        time.sleep(backoff)
-        continue
+        except Exception as e:  # noqa: BLE001 - log and back off on any API failure
+            with lock:
+                state['errors'] += 1
+                err_now = state['errors']
+                if err_now >= args.max_errors:
+                    state['stop'] = True
+            backoff = min(30 * 2 ** (err_now - 1), 900)
+            log.warning(f'{r.variant_id} / {cond} failed ({type(e).__name__}: {str(e)[:200]}); '
+                        f'backoff {backoff:.0f}s [{err_now}/{args.max_errors}]')
+            if err_now >= args.max_errors:
+                log.error('too many consecutive errors; stopping')
+                return
+            time.sleep(backoff)
     time.sleep(random.uniform(args.min_wait, args.max_wait))
 
-log.info(f'finished: {done} calls this run')
+
+if args.workers <= 1:
+    for item in todo:
+        if state['stop']:
+            break
+        run_one(item)
+else:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+        list(ex.map(run_one, todo))
+
+log.info(f"finished: {state['done']} calls this run")

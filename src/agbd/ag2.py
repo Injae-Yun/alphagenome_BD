@@ -16,9 +16,9 @@ BRAIN = [v for v in CONDITIONS.values() if v != 'hepatocyte']
 OUTPUTS = {'SC_GENE_EXPRESSION': 'scexpr', 'RNA_SEQ': 'rna', 'SC_ATAC': 'scatac'}
 
 
-def load_cache(cache_dir):
+def load_cache(cache_dir, extra_cols=()):
     files = sorted(Path(cache_dir).glob('*.parquet'))
-    cols = ['variant_key', 'condition', 'output_type', 'gene_name', 'track_name', 'imputation_mode', 'raw_score']
+    cols = ['variant_key', 'condition', 'output_type', 'gene_name', 'track_name', 'imputation_mode', 'raw_score', *extra_cols]
     return pd.concat([pd.read_parquet(f, columns=cols) for f in files], ignore_index=True)
 
 

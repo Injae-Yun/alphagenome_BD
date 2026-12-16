@@ -66,8 +66,8 @@ AG2는 **참조 유전체의 신호 트랙**(발현, 크로마틴 등)으로 학
 - 결과는 로컬에 캐싱해서 재호출을 피한다.
 
 ## 확인 필요 (TODO)
-- [ ] AG2 학습 데이터에 ROSMAP 및 Bryois 원자료가 포함됐는지 (논문 Methods 확인)
+- [x] AG2 학습 데이터에 ROSMAP 및 Bryois 원자료가 포함됐는지 (parquet 트랙 메타데이터 `paper_doi` 직접 확인) → ROSMAP·Bryois는 미포함. 단 DLPFC 미세아교·희소돌기 실측 트랙은 SEA-AD(`10.1038/s41593-024-01774-5`), 성상·글루탐산 뉴런은 발달기 피질(`10.1126/sciadv.adg3754`), 중뇌 도파민 뉴런은 태아 1삼분기 뇌(`10.1038/s41586-024-07234-1`)에서 유래 (`docs/07_singlebrain_eqtl.md` 참조)
 - [x] AG2 카탈로그의 뇌 세포 조건 목록 → DLPFC·중뇌 등 121개, 중뇌 도파민 뉴런(`UBERON:0001891_CL:0000700`) 포함
-- [ ] PD MPRA 논문의 서지 정보와 데이터 공개 여부
-- [ ] Cooper 2022 보충자료에서 변이별 MPRA 효과 크기를 받을 수 있는지
-- [ ] AlphaGenome 약관에서 예측 결과 공개가 허용되는지
+- [x] Cooper 2022 보충자료에서 변이별 MPRA 효과 크기를 받을 수 있는지 → HEK293T MPRA 효과 크기 + iPSC 세포별 CRISPRi 검증 변이들을 Tier 1 Grade C(`docs/06_positive_controls.md`)에 통합 완료
+- [ ] PD MPRA(Farrow 2024 HEK293 figshare) 추가 평가 여부
+- [ ] AlphaGenome 약관에서 원시 예측 결과 공개가 허용되는지 (`data/cache/`, `data/results/`는 계속 로컬 전용 유지)

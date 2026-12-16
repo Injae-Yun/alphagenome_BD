@@ -1,0 +1,98 @@
+cohort,output,cell,n,top1,null_top1,perm_p,mean_rank
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC,ALL,60,0.2833,0.1552,0.0065,2.6833
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC,astrocyte,15,0.3333,0.1446,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC,glut_neuron,15,0.2667,0.1807,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC,microglia,15,0.2,0.2008,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC,oligodendrocyte,15,0.3333,0.0964,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC_OBS,ALL,60,0.2833,0.1523,0.0075,2.7667
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC_OBS,astrocyte,15,0.3333,0.1406,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC_OBS,glut_neuron,15,0.2667,0.1847,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC_OBS,microglia,15,0.2,0.1928,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_ATAC_OBS,oligodendrocyte,15,0.3333,0.0924,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION,ALL,55,0.4,0.1954,0.0005,2.5455
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION,astrocyte,11,0.4545,0.1968,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION,glut_neuron,15,0.2,0.2209,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION,microglia,14,0.4286,0.1687,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION,oligodendrocyte,15,0.5333,0.2008,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION_OBS,ALL,55,0.3636,0.1968,0.0035,2.5455
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION_OBS,astrocyte,11,0.3636,0.1928,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION_OBS,glut_neuron,15,0.2667,0.2088,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION_OBS,microglia,14,0.3571,0.2048,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",SC_GENE_EXPRESSION_OBS,oligodendrocyte,15,0.4667,0.1847,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",RNA_SEQ,ALL,60,0.3833,0.219,0.005,2.5833
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",RNA_SEQ,astrocyte,15,0.2667,0.1968,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",RNA_SEQ,glut_neuron,15,0.3333,0.1847,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",RNA_SEQ,microglia,15,0.2,0.241,,
+"cell_dominant_eqtl (balanced 4-cell panel, ubiq protein-coding)",RNA_SEQ,oligodendrocyte,15,0.7333,0.249,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC,ALL,67,0.3134,0.1708,0.0025,2.7015
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC,astrocyte,15,0.2667,0.1446,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC,glut_neuron,18,0.2778,0.1807,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC,microglia,26,0.4231,0.2008,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC,oligodendrocyte,8,0.125,0.0964,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC_OBS,ALL,67,0.3134,0.1664,0.0025,2.6567
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC_OBS,astrocyte,15,0.2667,0.1406,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC_OBS,glut_neuron,18,0.2778,0.1847,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC_OBS,microglia,26,0.3846,0.1928,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_ATAC_OBS,oligodendrocyte,8,0.25,0.0924,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION,ALL,62,0.2581,0.1941,0.1339,2.9032
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION,astrocyte,14,0.2143,0.1968,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION,glut_neuron,17,0.1765,0.2209,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION,microglia,26,0.3462,0.1687,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION,oligodendrocyte,5,0.2,0.2008,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION_OBS,ALL,62,0.2581,0.2017,0.1679,2.8065
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION_OBS,astrocyte,14,0.2143,0.1928,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION_OBS,glut_neuron,17,0.2353,0.2088,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION_OBS,microglia,26,0.3077,0.2048,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),SC_GENE_EXPRESSION_OBS,oligodendrocyte,5,0.2,0.1847,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),RNA_SEQ,ALL,62,0.3065,0.2152,0.0645,2.7258
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),RNA_SEQ,astrocyte,14,0.2857,0.1968,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),RNA_SEQ,glut_neuron,17,0.1765,0.1847,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),RNA_SEQ,microglia,26,0.4231,0.241,,
+adpd_gwas_eqtl: distinct-locus (>25 kb from other cells top SNP),RNA_SEQ,oligodendrocyte,5,0.2,0.249,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC,ALL,19,0.4211,0.1802,0.0105,2.3684
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC,astrocyte,4,0.25,0.1446,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC,glut_neuron,2,0.5,0.1807,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC,microglia,11,0.5455,0.2008,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC,oligodendrocyte,2,0.0,0.0964,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC_OBS,ALL,19,0.4211,0.1691,0.011,2.3684
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC_OBS,astrocyte,4,0.25,0.1406,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC_OBS,glut_neuron,2,0.5,0.1847,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC_OBS,microglia,11,0.4545,0.1928,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_ATAC_OBS,oligodendrocyte,2,0.5,0.0924,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION,ALL,16,0.4375,0.1811,0.022,2.3125
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION,astrocyte,3,0.6667,0.1968,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION,glut_neuron,2,0.5,0.2209,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION,microglia,11,0.3636,0.1687,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION_OBS,ALL,16,0.4375,0.2045,0.032,2.125
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION_OBS,astrocyte,3,0.6667,0.1928,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION_OBS,glut_neuron,2,1.0,0.2088,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,SC_GENE_EXPRESSION_OBS,microglia,11,0.2727,0.2048,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,RNA_SEQ,ALL,16,0.4375,0.2239,0.0445,2.0625
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,RNA_SEQ,astrocyte,3,1.0,0.1968,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,RNA_SEQ,glut_neuron,2,0.5,0.1847,,
+adpd_gwas_eqtl: distinct-locus & PIP >= 0.10,RNA_SEQ,microglia,11,0.2727,0.241,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC,ALL,46,0.2174,0.1538,0.1514,2.9783
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC,astrocyte,12,0.1667,0.1446,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC,glut_neuron,8,0.25,0.1807,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC,microglia,14,0.3571,0.2008,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC,oligodendrocyte,12,0.0833,0.0964,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC_OBS,ALL,46,0.2174,0.1531,0.1554,2.9348
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC_OBS,astrocyte,12,0.0833,0.1406,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC_OBS,glut_neuron,8,0.25,0.1847,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC_OBS,microglia,14,0.4286,0.1928,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_ATAC_OBS,oligodendrocyte,12,0.0833,0.0924,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION,ALL,39,0.2051,0.1924,0.4793,2.8718
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION,astrocyte,9,0.2222,0.1968,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION,glut_neuron,7,0.0,0.2209,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION,microglia,12,0.3333,0.1687,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION,oligodendrocyte,11,0.1818,0.2008,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION_OBS,ALL,39,0.2051,0.1971,0.5122,2.8974
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION_OBS,astrocyte,9,0.3333,0.1928,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION_OBS,glut_neuron,7,0.1429,0.2088,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION_OBS,microglia,12,0.1667,0.2048,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",SC_GENE_EXPRESSION_OBS,oligodendrocyte,11,0.1818,0.1847,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",RNA_SEQ,ALL,39,0.2308,0.2247,0.5282,2.7179
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",RNA_SEQ,astrocyte,9,0.3333,0.1968,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",RNA_SEQ,glut_neuron,7,0.1429,0.1847,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",RNA_SEQ,microglia,12,0.3333,0.241,,
+"adpd_gwas_eqtl: shared/proximal locus (<=25 kb, negative specificity contrast)",RNA_SEQ,oligodendrocyte,11,0.0909,0.249,,

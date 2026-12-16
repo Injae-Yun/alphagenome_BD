@@ -1,0 +1,86 @@
+
+==============================================================================================================
+4-ARM CONTROLLED ABLATION: WHY DOES `glut_neuron` UNDERPERFORM ON CELL-TYPE ATTRIBUTION?
+==============================================================================================================
+
+--- Output: SC_GENE_EXPRESSION ---
+  Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)
+    Overall 4-DLPFC top-1 = 0.455 vs null 0.250 (perm p=0.001) | microglia: 7/14 (0.50, bg 0.17) | astrocyte: 5/11 (0.45, bg 0.28) | glut_neuron: 4/15 (0.27, bg 0.30) | oligodendrocyte: 9/15 (0.60, bg 0.25)
+  Arm 1: Default DLPFC4 (empirical bg-quantile calibrated)
+    Overall 4-DLPFC top-1 = 0.400 vs null 0.230 (perm p=0.0025) | microglia: 7/14 (0.50, bg 0.12) | astrocyte: 4/11 (0.36, bg 0.38) | glut_neuron: 4/15 (0.27, bg 0.23) | oligodendrocyte: 7/15 (0.47, bg 0.23)
+  Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)
+    Overall 4-DLPFC top-1 = 0.364 vs null 0.252 (perm p=0.0425) | microglia: 5/14 (0.36, bg 0.30) | astrocyte: 4/11 (0.36, bg 0.23) | glut_neuron: 5/15 (0.33, bg 0.23) | oligodendrocyte: 6/15 (0.40, bg 0.25)
+  Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)
+    Overall 4-DLPFC top-1 = 0.345 vs null 0.248 (perm p=0.0685) | microglia: 6/14 (0.43, bg 0.33) | astrocyte: 4/11 (0.36, bg 0.25) | glut_neuron: 3/15 (0.20, bg 0.23) | oligodendrocyte: 6/15 (0.40, bg 0.20)
+  Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)
+    Overall 4-DLPFC top-1 = 0.382 vs null 0.251 (perm p=0.025) | microglia: 5/14 (0.36, bg 0.33) | astrocyte: 4/11 (0.36, bg 0.23) | glut_neuron: 6/15 (0.40, bg 0.28) | oligodendrocyte: 6/15 (0.40, bg 0.17)
+  Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)
+    Overall 4-DLPFC top-1 = 0.345 vs null 0.251 (perm p=0.071) | microglia: 6/14 (0.43, bg 0.20) | astrocyte: 3/11 (0.27, bg 0.25) | glut_neuron: 4/15 (0.27, bg 0.33) | oligodendrocyte: 6/15 (0.40, bg 0.23)
+  [Direction check on 15 adult Ext eQTLs (SC_GENE_EXPRESSION)]:
+    glut_neuron       : sign  8/15 (0.533), median |LFC|=0.00135
+    seaad_L23_IT      : sign 10/15 (0.667), median |LFC|=0.00105
+    seaad_L5_IT       : sign 10/15 (0.667), median |LFC|=0.00116
+    astrocyte         : sign  7/15 (0.467), median |LFC|=0.00154
+    seaad_astrocyte   : sign  7/15 (0.467), median |LFC|=0.00083
+
+--- Output: SC_GENE_EXPRESSION_OBS ---
+  Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)
+    Overall 4-DLPFC top-1 = 0.436 vs null 0.245 (perm p=0.003) | microglia: 6/14 (0.43, bg 0.30) | astrocyte: 4/11 (0.36, bg 0.30) | glut_neuron: 6/15 (0.40, bg 0.25) | oligodendrocyte: 8/15 (0.53, bg 0.15)
+  Arm 1: Default DLPFC4 (empirical bg-quantile calibrated)
+    Overall 4-DLPFC top-1 = 0.418 vs null 0.233 (perm p=0.0045) | microglia: 5/14 (0.36, bg 0.20) | astrocyte: 6/11 (0.55, bg 0.30) | glut_neuron: 6/15 (0.40, bg 0.28) | oligodendrocyte: 6/15 (0.40, bg 0.17)
+  Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)
+    Overall 4-DLPFC top-1 = 0.364 vs null 0.239 (perm p=0.0245) | microglia: 5/14 (0.36, bg 0.28) | astrocyte: 3/11 (0.27, bg 0.38) | glut_neuron: 6/15 (0.40, bg 0.20) | oligodendrocyte: 6/15 (0.40, bg 0.15)
+  Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)
+    Overall 4-DLPFC top-1 = 0.345 vs null 0.245 (perm p=0.0575) | microglia: 6/14 (0.43, bg 0.25) | astrocyte: 3/11 (0.27, bg 0.28) | glut_neuron: 4/15 (0.27, bg 0.33) | oligodendrocyte: 6/15 (0.40, bg 0.15)
+  Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)
+    Overall 4-DLPFC top-1 = 0.382 vs null 0.249 (perm p=0.02) | microglia: 5/14 (0.36, bg 0.25) | astrocyte: 3/11 (0.27, bg 0.25) | glut_neuron: 7/15 (0.47, bg 0.33) | oligodendrocyte: 6/15 (0.40, bg 0.17)
+  Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)
+    Overall 4-DLPFC top-1 = 0.291 vs null 0.240 (perm p=0.234) | microglia: 6/14 (0.43, bg 0.28) | astrocyte: 2/11 (0.18, bg 0.30) | glut_neuron: 3/15 (0.20, bg 0.28) | oligodendrocyte: 5/15 (0.33, bg 0.12)
+  [Direction check on 15 adult Ext eQTLs (SC_GENE_EXPRESSION_OBS)]:
+    glut_neuron       : sign  8/15 (0.533), median |LFC|=0.00155
+    seaad_L23_IT      : sign 11/15 (0.733), median |LFC|=0.00113
+    seaad_L5_IT       : sign 11/15 (0.733), median |LFC|=0.00125
+    astrocyte         : sign  7/15 (0.467), median |LFC|=0.00187
+    seaad_astrocyte   : sign  9/15 (0.600), median |LFC|=0.00090
+
+--- Output: RNA_SEQ ---
+  Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)
+    Overall 4-DLPFC top-1 = 0.383 vs null 0.251 (perm p=0.02) | microglia: 3/15 (0.20, bg 0.28) | astrocyte: 4/15 (0.27, bg 0.23) | glut_neuron: 5/15 (0.33, bg 0.25) | oligodendrocyte: 11/15 (0.73, bg 0.25)
+  Arm 1: Default DLPFC4 (empirical bg-quantile calibrated)
+    Overall 4-DLPFC top-1 = 0.350 vs null 0.232 (perm p=0.027) | microglia: 3/15 (0.20, bg 0.17) | astrocyte: 3/15 (0.20, bg 0.33) | glut_neuron: 6/15 (0.40, bg 0.28) | oligodendrocyte: 9/15 (0.60, bg 0.15)
+  Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)
+    Overall 4-DLPFC top-1 = 0.400 vs null 0.250 (perm p=0.008) | microglia: 4/15 (0.27, bg 0.30) | astrocyte: 7/15 (0.47, bg 0.17) | glut_neuron: 2/15 (0.13, bg 0.28) | oligodendrocyte: 11/15 (0.73, bg 0.25)
+  Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)
+    Overall 4-DLPFC top-1 = 0.400 vs null 0.249 (perm p=0.008) | microglia: 4/15 (0.27, bg 0.28) | astrocyte: 5/15 (0.33, bg 0.23) | glut_neuron: 6/15 (0.40, bg 0.12) | oligodendrocyte: 9/15 (0.60, bg 0.38)
+  Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)
+    Overall 4-DLPFC top-1 = 0.400 vs null 0.250 (perm p=0.0105) | microglia: 4/15 (0.27, bg 0.25) | astrocyte: 5/15 (0.33, bg 0.20) | glut_neuron: 6/15 (0.40, bg 0.25) | oligodendrocyte: 9/15 (0.60, bg 0.30)
+  Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)
+    Overall 4-DLPFC top-1 = 0.367 vs null 0.237 (perm p=0.0105) | microglia: 4/15 (0.27, bg 0.10) | astrocyte: 6/15 (0.40, bg 0.28) | glut_neuron: 3/15 (0.20, bg 0.25) | oligodendrocyte: 9/15 (0.60, bg 0.33)
+  [Direction check on 15 adult Ext eQTLs (RNA_SEQ)]:
+    glut_neuron       : sign 11/15 (0.733), median |LFC|=0.00076
+    seaad_L23_IT      : sign  8/15 (0.533), median |LFC|=0.00043
+    seaad_L5_IT       : sign 11/15 (0.733), median |LFC|=0.00060
+    astrocyte         : sign  8/15 (0.533), median |LFC|=0.00072
+    seaad_astrocyte   : sign  6/15 (0.400), median |LFC|=0.00066
+
+==============================================================================================================
+GENOMIC ARCHITECTURE DIAGNOSTIC ACROSS THE 4 CELL TYPES (TSS distance, |beta|, Z-score)
+==============================================================================================================
+
+Panel: adpd_gwas_eqtl
+                     n  med_tss_kb  frac_distal_gt25kb  med_abs_beta  med_random_z
+expected_condition                                                                
+astrocyte           27     162.767               0.741         0.215         7.709
+glut_neuron         26      82.213               0.731         0.210        14.199
+microglia           40      50.416               0.700         0.364         9.903
+oligodendrocyte     20      83.915               0.900         0.232         8.352
+
+Panel: cell_dominant_eqtl
+                     n  med_tss_kb  frac_distal_gt25kb  med_abs_beta  med_random_z
+expected_condition                                                                
+astrocyte           15      10.806               0.467         0.750        22.356
+glut_neuron         15      19.429               0.467         0.470        21.754
+microglia           15      39.612               0.667         0.606        15.708
+oligodendrocyte     15     126.384               0.867         0.940        28.820
+
+wrote results/glut_neuron_ablation.csv

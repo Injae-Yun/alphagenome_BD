@@ -1,0 +1,91 @@
+output,arm,cell,n,top1,null_top1,perm_p
+SC_GENE_EXPRESSION,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",microglia,14,0.5,0.175,
+SC_GENE_EXPRESSION,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",astrocyte,11,0.4545,0.275,
+SC_GENE_EXPRESSION,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",glut_neuron,15,0.2667,0.3,
+SC_GENE_EXPRESSION,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",oligodendrocyte,15,0.6,0.25,
+SC_GENE_EXPRESSION,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",ALL,55,0.4545,0.2504,0.001
+SC_GENE_EXPRESSION,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),microglia,14,0.5,0.125,
+SC_GENE_EXPRESSION,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),astrocyte,11,0.3636,0.375,
+SC_GENE_EXPRESSION,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),glut_neuron,15,0.2667,0.225,
+SC_GENE_EXPRESSION,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),oligodendrocyte,15,0.4667,0.225,
+SC_GENE_EXPRESSION,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),ALL,55,0.4,0.2301,0.0025
+SC_GENE_EXPRESSION,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",microglia,14,0.3571,0.3,
+SC_GENE_EXPRESSION,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",astrocyte,11,0.3636,0.225,
+SC_GENE_EXPRESSION,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",glut_neuron,15,0.3333,0.225,
+SC_GENE_EXPRESSION,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",oligodendrocyte,15,0.4,0.25,
+SC_GENE_EXPRESSION,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",ALL,55,0.3636,0.2519,0.0425
+SC_GENE_EXPRESSION,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",microglia,14,0.4286,0.325,
+SC_GENE_EXPRESSION,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",astrocyte,11,0.3636,0.25,
+SC_GENE_EXPRESSION,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",glut_neuron,15,0.2,0.225,
+SC_GENE_EXPRESSION,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",oligodendrocyte,15,0.4,0.2,
+SC_GENE_EXPRESSION,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",ALL,55,0.3455,0.2483,0.0685
+SC_GENE_EXPRESSION,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",microglia,14,0.3571,0.325,
+SC_GENE_EXPRESSION,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",astrocyte,11,0.3636,0.225,
+SC_GENE_EXPRESSION,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",glut_neuron,15,0.4,0.275,
+SC_GENE_EXPRESSION,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",oligodendrocyte,15,0.4,0.175,
+SC_GENE_EXPRESSION,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",ALL,55,0.3818,0.2514,0.025
+SC_GENE_EXPRESSION,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",microglia,14,0.4286,0.2,
+SC_GENE_EXPRESSION,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",astrocyte,11,0.2727,0.25,
+SC_GENE_EXPRESSION,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",glut_neuron,15,0.2667,0.325,
+SC_GENE_EXPRESSION,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",oligodendrocyte,15,0.4,0.225,
+SC_GENE_EXPRESSION,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",ALL,55,0.3455,0.2506,0.071
+SC_GENE_EXPRESSION_OBS,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",microglia,14,0.4286,0.3,
+SC_GENE_EXPRESSION_OBS,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",astrocyte,11,0.3636,0.3,
+SC_GENE_EXPRESSION_OBS,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",glut_neuron,15,0.4,0.25,
+SC_GENE_EXPRESSION_OBS,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",oligodendrocyte,15,0.5333,0.15,
+SC_GENE_EXPRESSION_OBS,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",ALL,55,0.4364,0.2452,0.003
+SC_GENE_EXPRESSION_OBS,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),microglia,14,0.3571,0.2,
+SC_GENE_EXPRESSION_OBS,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),astrocyte,11,0.5455,0.3,
+SC_GENE_EXPRESSION_OBS,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),glut_neuron,15,0.4,0.275,
+SC_GENE_EXPRESSION_OBS,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),oligodendrocyte,15,0.4,0.175,
+SC_GENE_EXPRESSION_OBS,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),ALL,55,0.4182,0.2327,0.0045
+SC_GENE_EXPRESSION_OBS,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",microglia,14,0.3571,0.275,
+SC_GENE_EXPRESSION_OBS,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",astrocyte,11,0.2727,0.375,
+SC_GENE_EXPRESSION_OBS,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",glut_neuron,15,0.4,0.2,
+SC_GENE_EXPRESSION_OBS,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",oligodendrocyte,15,0.4,0.15,
+SC_GENE_EXPRESSION_OBS,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",ALL,55,0.3636,0.2388,0.0245
+SC_GENE_EXPRESSION_OBS,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",microglia,14,0.4286,0.25,
+SC_GENE_EXPRESSION_OBS,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",astrocyte,11,0.2727,0.275,
+SC_GENE_EXPRESSION_OBS,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",glut_neuron,15,0.2667,0.325,
+SC_GENE_EXPRESSION_OBS,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",oligodendrocyte,15,0.4,0.15,
+SC_GENE_EXPRESSION_OBS,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",ALL,55,0.3455,0.2453,0.0575
+SC_GENE_EXPRESSION_OBS,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",microglia,14,0.3571,0.25,
+SC_GENE_EXPRESSION_OBS,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",astrocyte,11,0.2727,0.25,
+SC_GENE_EXPRESSION_OBS,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",glut_neuron,15,0.4667,0.325,
+SC_GENE_EXPRESSION_OBS,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",oligodendrocyte,15,0.4,0.175,
+SC_GENE_EXPRESSION_OBS,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",ALL,55,0.3818,0.2488,0.02
+SC_GENE_EXPRESSION_OBS,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",microglia,14,0.4286,0.275,
+SC_GENE_EXPRESSION_OBS,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",astrocyte,11,0.1818,0.3,
+SC_GENE_EXPRESSION_OBS,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",glut_neuron,15,0.2,0.275,
+SC_GENE_EXPRESSION_OBS,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",oligodendrocyte,15,0.3333,0.125,
+SC_GENE_EXPRESSION_OBS,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",ALL,55,0.2909,0.2399,0.2339
+RNA_SEQ,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",microglia,15,0.2,0.275,
+RNA_SEQ,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",astrocyte,15,0.2667,0.225,
+RNA_SEQ,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",glut_neuron,15,0.3333,0.25,
+RNA_SEQ,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",oligodendrocyte,15,0.7333,0.25,
+RNA_SEQ,"Arm 0: Default DLPFC4 (fetal glut/astro + SEA-AD MG/OD, raw)",ALL,60,0.3833,0.2506,0.02
+RNA_SEQ,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),microglia,15,0.2,0.175,
+RNA_SEQ,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),astrocyte,15,0.2,0.325,
+RNA_SEQ,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),glut_neuron,15,0.4,0.275,
+RNA_SEQ,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),oligodendrocyte,15,0.6,0.15,
+RNA_SEQ,Arm 1: Default DLPFC4 (empirical bg-quantile calibrated),ALL,60,0.35,0.2321,0.027
+RNA_SEQ,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",microglia,15,0.2667,0.3,
+RNA_SEQ,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",astrocyte,15,0.4667,0.175,
+RNA_SEQ,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",glut_neuron,15,0.1333,0.275,
+RNA_SEQ,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",oligodendrocyte,15,0.7333,0.25,
+RNA_SEQ,"Arm 2: Homogeneous SEA-AD DLPFC4 (L2/3 IT + cortical Ast + MG + OD, raw)",ALL,60,0.4,0.2503,0.008
+RNA_SEQ,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",microglia,15,0.2667,0.275,
+RNA_SEQ,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",astrocyte,15,0.3333,0.225,
+RNA_SEQ,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",glut_neuron,15,0.4,0.125,
+RNA_SEQ,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",oligodendrocyte,15,0.6,0.375,
+RNA_SEQ,"Arm 2b: Homogeneous SEA-AD DLPFC4 (L5 IT + cortical Ast + MG + OD, raw)",ALL,60,0.4,0.2488,0.008
+RNA_SEQ,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",microglia,15,0.2667,0.25,
+RNA_SEQ,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",astrocyte,15,0.3333,0.2,
+RNA_SEQ,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",glut_neuron,15,0.4,0.25,
+RNA_SEQ,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",oligodendrocyte,15,0.6,0.3,
+RNA_SEQ,"Arm 3: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], raw, matched null)",ALL,60,0.4,0.2496,0.0105
+RNA_SEQ,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",microglia,15,0.2667,0.1,
+RNA_SEQ,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",astrocyte,15,0.4,0.275,
+RNA_SEQ,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",glut_neuron,15,0.2,0.25,
+RNA_SEQ,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",oligodendrocyte,15,0.6,0.325,
+RNA_SEQ,"Arm 3b: Homogeneous SEA-AD DLPFC4 (max[L2/3 IT, L5 IT], bg-quantile calibrated)",ALL,60,0.3667,0.2366,0.0105

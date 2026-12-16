@@ -13,9 +13,13 @@
 2. **인과/조절 변이가 주어진 뒤의 '세포 유형 귀속'과 '발현 방향(부호) 예측'에서는 AG2가 작동한다.**
    - **세포 특이성**: 기능 확정 변이 32개에서 발현 출력 기대 세포 1위 비율이 **0.44(실측 트랙 단독 0.48, $p=0.0015$) vs null 0.20~0.21** (같은 유전자 이웃 변이 대비 3배)이고, 성체 뇌 4세포 공통발현 유전자만 모은 SingleBrain 우세 eQTL(60개)에서도 **0.400 vs null 0.195 ($p=0.0005$)** 로 재현된다. **미세아교세포·성상세포·희소돌기아교세포·중뇌 도파민 뉴런** 4종에서 작동이 확인됐다.
    - **발현 방향(부호)**: 비뇌세포 리포터(Grade C: 67%)와 달리 내인성 기능 확정 변이(Grade A+B)에서 **총발현 6/7(86%, 간세포 대비 진폭 4.2~4.6배)·국소 `scATAC` 9/10(90%, $p=0.011$)** 일치하며, SingleBrain 세포 우세 eQTL에서도 **전체 41/60(68.3%, $p=0.0031$; 간세포 대조 53.3% 무작위)**, 특히 **$\text{TSS}\le 25\text{ kb}$ 근위 변이에서 20/23(87.0%, $p=2.4\times 10^{-4}$)**, **예측 진폭 상위 50%에서 23/30(76.7%, $p=0.0026$)** 일치한다.
-3. **카탈로그 함정 발견 — 글루탐산 뉴런(`UBERON:0009834_CL:0000679`)의 체계적 과소평가**:
-   - 성체 DLPFC 흥분성 뉴런(`Ext`) eQTL($q\approx 10^{-100}$)을 정답으로 주고 중뇌 도파민 뉴런을 제외한 DLPFC 4세포끼리만 비교해도, `glut_neuron`만 세포 1위 비율이 무작위 수준(20~27%)에 머문다(단일 조건 내부의 방향 일치율은 73.3%로 정상).
-   - AG2 트랙 메타데이터(`paper_doi`) 감사 결과, 같은 `DLPFC` 온톨로지 아래에서도 미세아교·희소돌기 실측 트랙은 **노년 성체 SEA-AD**(`10.1038/s41593-024-01774-5`)인 반면 글루탐산 뉴런·성상세포는 **발달기 대뇌피질**(`10.1126/sciadv.adg3754`) 트랙이어서 원천 아틀라스 비대칭과 피질 층별 아형(`Ext1`~`Ext8`) 평균화가 세포 간 진폭 비교를 왜곡함을 확인했다.
+3. **카탈로그 함정 및 `glut_neuron` 약세의 3중 원인 규명 (4단계 대조 실험)**:
+   - 기본 `UBERON:0009834_CL:0000679`(`glut_neuron`) 조건은 성체 DLPFC 흥분성 뉴런(`Ext`) eQTL($q\approx 10^{-100}$)에서도 세포 1위율(20~27%)과 단일세포 발현 부호 일치율(53.3%)이 무작위 수준에 머문다.
+   - 전수 카탈로그 감사 및 112개 변이 추가 대조 실험([eval_glut_ablation.py](scripts/eval_glut_ablation.py)) 결과: ① 점수 스케일 편향은 아니며(배경 백분위 정규화 무효), ② 같은 `DLPFC` 라벨 아래 상위 용어 `CL:0000679`는 **발달기 피질**(`10.1126/sciadv.adg3754`)에 매핑된 반면 노년 성체 SEA-AD(`10.1038/s41593-024-01774-5`) 뉴런은 **층별 하위 용어(`CL:4030059` L2/3 IT, `CL:4030064` L5 IT)** 에 분리돼 있어 성체 층별 실측 트랙으로 교체하면 **부호 일치율이 53% → 73%, 4세포 1위율이 27% → 40%(배경 대비 2.0~3.3배)** 로 회복되고, ③ 그럼에도 교세포(45~73%)보다 낮은 잔여 격차는 피질 핵의 ~55%를 차지하는 `Ext` eQTL의 작은 실제 효과 크기(`|beta|` 중앙값 `0.47` vs 희소돌기 `0.94`)와 성상세포와의 신경외배엽 계통 공유(40% 오분류) 때문임을 확인했다.
+
+![프로젝트 벤치마크 종합 요약](figures/fig1_benchmark_overview.png)
+
+![세포 특이성 및 글루탐산 뉴런 대조 실험](figures/fig2_cell_specificity_and_glut_ablation.png)
 
 ---
 
@@ -38,8 +42,9 @@
 
 ```text
 ├── docs/          # 설계 문서 및 단계별 실험·검증 보고서 (02 ~ 07)
+├── figures/       # 전체 벤치마크 요약 및 glut_neuron 대조 실험 시각화 PNG
 ├── src/agbd/      # AG2 API 클라이언트·캐시 로더, Ensembl hg38 참조 대조, 순열 평가 모듈
-├── scripts/       # 데이터 수집, 멀티스레드 AG2 큐 실행, 단계별 벤치마크 스크립트
+├── scripts/       # 데이터 수집, 멀티스레드 AG2 큐 실행, 단계별 벤치마크 및 시각화 스크립트
 ├── data/          # 큐레이션·변이 입력 표 (원시 데이터 data/raw, 캐시 data/cache는 로컬 전용)
 └── results/       # 재현 가능한 요약 지표 표(.csv) 및 평가 로그(.txt)
 ```
@@ -69,11 +74,13 @@ cp .env.example .env   # ALPHAGENOME_API_KEY 설정 (https://alphagenome.google/
 .venv/Scripts/python scripts/run_ag2_queue.py --variants data/positive_controls.csv
 .venv/Scripts/python scripts/eval_positive_controls.py
 
-# 4) Tier 3 SingleBrain 성체 뇌 세포별 eQTL 벤치마크 (150 SNVs)
+# 4) Tier 3 SingleBrain 성체 뇌 세포별 eQTL 벤치마크 & glut_neuron 대조 실험 & 요약 시각화
 .venv/Scripts/python scripts/build_tier3_eqtl.py
 .venv/Scripts/python scripts/atlas_scores.py data/tier3_ag2_variants.csv data/results/atlas_features_tier3.csv
 .venv/Scripts/python scripts/run_ag2_queue.py --variants data/tier3_ag2_variants.csv --workers 3
 .venv/Scripts/python scripts/eval_tier3_eqtl.py
+.venv/Scripts/python scripts/eval_glut_ablation.py
+.venv/Scripts/python scripts/plot_summary_figures.py
 ```
 
 ---

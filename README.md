@@ -2,7 +2,7 @@
 
 **알츠하이머(AD)·파킨슨(PD) 비코딩 위험 변이 해석에서 AlphaGenome 2의 뇌 세포 조건부는 AlphaGenome 1(Atlas) 대비 무엇을 더하는가?**
 
-[Choi & Jeong (medRxiv, 2026-10)](https://sciety.org/articles/activity/10.64898/2026.10.07.26364928)은 AlphaGenome 1(Atlas) 점수가 AD 미세매핑 사후확률(PIP)을 거의 추적하지 못하며($\rho=0.018, p=0.003$), iPSC 미세아교세포 MPRA에서도 일관된 변별력을 보이지 못한다고 보고했습니다. 본 저장소는 이 기준선을 재현한 뒤, 단일세포 조건부를 지원하는 **AlphaGenome 2(AG2)**(뇌 세포 5종 + 간세포 음성 대조)가 **미세매핑 PIP, 대식세포·미세아교세포 MPRA, 기능 확정 양성 대조 변이, 성체 뇌 세포별 eQTL**에서 실제로 추가 정보를 주는지 단계별로 검증합니다. AlphaGenome 선행 벤치마크가 없는 **파킨슨병(PD)**을 함께 다룹니다.
+[Choi & Jeong (medRxiv, 2026-10)](https://sciety.org/articles/activity/10.64898/2026.10.07.26364928)은 AlphaGenome 1(Atlas) 점수가 AD 미세매핑 사후확률(PIP)을 거의 추적하지 못하며($\rho=0.018, p=0.003$), iPSC 미세아교세포 MPRA에서도 일관된 변별력을 보이지 못한다고 보고했습니다. 본 저장소는 이 기준선을 재현한 뒤, 단일세포 조건부를 지원하는 **AlphaGenome 2(AG2)**(뇌 세포 5종 + 간세포 음성 대조)가 **미세매핑 PIP, 대식세포·미세아교세포 MPRA, 기능 확정 양성 대조 변이, 성체 뇌 세포별 eQTL**에서 실제로 추가 정보를 주는지 단계별로 검증합니다. AlphaGenome 선행 벤치마크가 없는 파킨슨병(PD)을 함께 다룹니다.
 
 ---
 

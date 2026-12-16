@@ -18,7 +18,7 @@
 - [x] 2단계 set 보강: AD 8개·PD 6개 GWAS를 합쳐 최대 PIP ≥ 0.5인 set만 (AD 38·PD 11) → 여전히 신호 없음: [docs/04_stage2_and_mpra.md](docs/04_stage2_and_mpra.md)
 - [x] Tier 2: MPRA (Bond 2024, THP-1) 벤치마크 → AG1 bulk ATAC AUROC 0.81, AG2 미세아교세포 scATAC 0.74, 미세아교세포−간세포 0.60. 세포 해상도의 추가 기여는 미미 (단, 이 결과는 THP-1 데이터에 한정됨, docs/05 참조): 같은 문서
 - [x] Tier 2 재검증: Lee 2025 미세아교세포 MPRA(Choi & Jeong이 쓴 데이터) → iPSC 미세아교세포에서는 AG1 접근성·AG2 모두 AUROC 0.5. Bond 결과는 THP-1 한정: [docs/05_lee_microglia_mpra.md](docs/05_lee_microglia_mpra.md)
-- [x] Tier 1 재구축: 기능이 확정된 조절 변이 32개(AD 22·PD 5·PSP 5)를 배경 263개 변이에 대고 평가 → 효과 크기는 AG1≥AG2, 유전자 순위는 거리의 재현, 부호는 간세포 대조와 구분 안 됨. 단 **발현 출력의 세포 1위 비율 0.44 vs null 0.20(p=0.004), 같은 유전자의 이웃 변이 대비도 3배**: 미세아교세포·도파민 뉴런 표적에서 AG2 세포 조건부가 처음으로 작동. 글루탐산 뉴런 표적과 scATAC에서는 실패: [docs/06_positive_controls.md](docs/06_positive_controls.md)
+- [x] Tier 1 재구축: 기능이 확정된 조절 변이 32개(AD 22·PD 5·PSP 5)를 4단계 방향 등급(Grade A~D)으로 층화해 배경 263개 변이에 대고 평가 → 효과 크기는 AG1≥AG2, 유전자 순위는 거리의 재현. 단 (i) **발현 출력의 세포 1위 비율 0.44(실측 트랙 단독 0.48, p=0.0015) vs null 0.20~0.21, 같은 유전자의 이웃 변이 대비도 3배**(미세아교세포·도파민 뉴런 작동, 글루탐산 뉴런 실패; scATAC는 실측 트랙만 써도 0.18로 세포 신호 없음), (ii) 방향(부호)은 이종 세포주 리포터(Grade C, 12/18=0.67)와 분리하면 **내인성 근거 변이(Grade A+B)에서 총발현 6/7(0.86, 간세포 대비 진폭 4.2~4.6배), 국소 크로마틴(scATAC) 9/10(0.90, p=0.011)** 일치: [docs/06_positive_controls.md](docs/06_positive_controls.md)
 - [ ] Tier 2b: 효과 방향(부호) 일치율 (부호 있는 AG2 피처 필요)
 - [ ] Tier 2c: Cooper 2022 MPRA
 - [ ] Tier 3: 뇌 세포 eQTL (Bryois 2022 / Fujita 2024) 벤치마크

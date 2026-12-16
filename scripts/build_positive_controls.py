@@ -22,6 +22,16 @@ what the readout's score should be if the model reproduces the published mechani
 can enter: `gene_expression` rows test the model's expression outputs, `element_activity`
 rows (reporter or accessibility only, often in a non-neural line) test accessibility, and
 `none` rows carry no usable direction and are used only for effect size and cell type.
+
+`direction_grade` stratifies directional evidence by biological reliability:
+  A - single-SNP isogenic editing (prime/base/Cas9 allelic series or allele deletion) in
+      a disease-relevant lineage measuring endogenous expression or chromatin accessibility
+  B - convergent endogenous evidence: element-level CRISPR polarity in the disease cell
+      type + concordant endogenous caQTL/ASE/eQTL/TF perturbation in the same lineage
+  C - heterologous cell-line (HEK293T, K562, hepatoma) episomal reporter direction only
+  D - direction withheld (`none`) due to cross-assay conflict or lack of allele-level data
+`direction_flag` marks rows for sensitivity checks (`clean`, `isoform_or_bulk_disputed`,
+`weak_reporter_effect`, `cross_assay_conflict`).
 """
 import sys
 from pathlib import Path
@@ -47,13 +57,22 @@ CELL_MAP = {
 
 lit = pd.read_csv(ROOT / 'data' / 'positive_controls_literature.csv')
 lit['rsid'] = lit.rsid.str.strip().str.lower()
-for c in ['effect_allele', 'effect', 'direction_readout', 'risk_allele', 'expected_cell', 'confidence']:
-    lit[c] = lit[c].astype('string').str.strip()
+for c in ['effect_allele', 'effect', 'direction_readout', 'direction_grade', 'direction_flag',
+          'risk_allele', 'expected_cell', 'confidence']:
+    if c in lit.columns:
+        lit[c] = lit[c].astype('string').str.strip()
 lit['effect'] = lit.effect.str.lower().fillna('none')
 lit['direction_readout'] = lit.direction_readout.str.lower().fillna('none')
+lit['direction_grade'] = lit.direction_grade.str.upper()
+lit['direction_flag'] = lit.direction_flag.str.lower().fillna('clean')
 bad_rows = lit[(lit.effect.ne('none')) != (lit.direction_readout.ne('none'))]
 if len(bad_rows):
     sys.exit(f'effect and direction_readout must both be set or both be none: {bad_rows.rsid.tolist()}')
+bad_grade = lit[~lit.direction_grade.isin(['A', 'B', 'C', 'D'])
+                | (lit.direction_grade.eq('D') != lit.direction_readout.eq('none'))]
+if len(bad_grade):
+    sys.exit(f'direction_grade must be A/B/C (with direction) or D (when direction is none): '
+             f'{bad_grade.rsid.tolist()}')
 print(f'{len(lit)} curated variants ({lit.disease.value_counts().to_dict()})')
 
 coord = rsid_coordinates(lit.rsid).rename(columns={'note': 'ensembl_note'})
@@ -104,15 +123,18 @@ d['pip'] = 1.0                                    # placeholder; these are not f
 
 cols = ['variant_id', 'rsid', 'chrom', 'pos', 'ref', 'alt', 'effect_allele', 'effect', 'alt_is_effect',
         'risk_allele', 'alt_is_risk', 'allele_string', 'maf', 'consequence', 'ensembl_note', 'disease',
-        'target_gene', 'expected_sign', 'direction_readout', 'expected_cell', 'expected_condition',
-        'evidence_type', 'citation', 'confidence', 'study_locus_id', 'pip']
+        'target_gene', 'expected_sign', 'direction_readout', 'direction_grade', 'direction_flag',
+        'expected_cell', 'expected_condition', 'evidence_type', 'citation', 'confidence',
+        'study_locus_id', 'pip']
 out = d[[c for c in cols if c in d.columns]]
 path = ROOT / 'data' / 'positive_controls.csv'
 out.to_csv(path, index=False)
 print(f'\nwrote {path} ({len(out)} variants)')
 print(out[['rsid', 'disease', 'chrom', 'pos', 'ref', 'alt', 'effect_allele', 'alt_is_effect', 'target_gene',
-           'expected_sign', 'direction_readout', 'expected_condition', 'confidence']].to_string(index=False))
+           'expected_sign', 'direction_readout', 'direction_grade', 'direction_flag',
+           'expected_condition', 'confidence']].to_string(index=False))
 print('\nby direction readout:', out.direction_readout.value_counts().to_dict(),
+      '| by direction grade:', out.direction_grade.value_counts().sort_index().to_dict(),
       '| by confidence:', out.confidence.value_counts().to_dict())
 print('\ncoding consequences (should be none):',
       out.consequence[out.consequence.str.contains('missense|stop|frameshift|synonymous', na=False)].tolist())

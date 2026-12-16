@@ -47,6 +47,10 @@ p.add_argument('--tag', default='')
 args = p.parse_args()
 
 pc = pd.read_csv(ROOT / 'data' / 'positive_controls.csv')
+if 'direction_grade' not in pc.columns:
+    pc['direction_grade'] = np.where(pc.direction_readout.eq('none'), 'D', 'C')
+if 'direction_flag' not in pc.columns:
+    pc['direction_flag'] = 'clean'
 if args.min_confidence == 'high':
     pc = pc[pc.confidence == 'high']
 if args.disease:
@@ -64,6 +68,7 @@ if pc.empty:
     sys.exit('nothing to evaluate yet')
 print('  by disease:', pc.disease.value_counts().to_dict(),
       '| by readout:', pc.direction_readout.value_counts().to_dict(),
+      '| by grade:', pc.direction_grade.value_counts().sort_index().to_dict(),
       '| with a brain cell:', int(pc.expected_condition.notna().sum()))
 
 # background = every other cached variant with all conditions present
@@ -167,7 +172,8 @@ gene['n_genes'] = gene.groupby(['variant_key', 'cell', 'output_type']).max_abs.t
 gene['gene_pctile'] = 1 - (gene['rank'] - 0.5) / gene.n_genes
 
 tg = gene.merge(pc[['variant_id', 'rsid', 'target_gene', 'expected_condition', 'expected_sign',
-                    'direction_readout', 'disease', 'confidence']].rename(columns={'variant_id': 'variant_key'}),
+                    'direction_readout', 'direction_grade', 'direction_flag',
+                    'disease', 'confidence']].rename(columns={'variant_id': 'variant_key'}),
                 left_on=['variant_key', 'gene_name'], right_on=['variant_key', 'target_gene'])
 lost = set(pc.rsid) - set(tg.rsid)
 if lost:
@@ -215,6 +221,16 @@ tg_exp['dist_rank'] = [dist_rank.get((v, g), (np.nan, np.nan))[0]
 tg_exp['tss_distance'] = [dist_rank.get((v, g), (np.nan, np.nan))[1]
                           for v, g in zip(tg_exp.variant_key, tg_exp.gene_name)]
 
+def _fmt_binom(label, ok_series):
+    ok_series = ok_series.dropna()
+    n = len(ok_series)
+    if not n:
+        return
+    n_ok = int(ok_series.sum())
+    p_str = f', p={binomtest(n_ok, n, 0.5, alternative="greater").pvalue:.3g}' if n >= 5 else ''
+    print(f'  {label}: {n_ok}/{n} ({n_ok / n:.2f}) match{p_str}')
+
+
 print('\n' + '=' * 110)
 print('S2. Target gene: rank among genes in the window, and sign of the alt-vs-ref effect')
 print('=' * 110)
@@ -222,7 +238,8 @@ for out, g in tg_exp.groupby('output_type'):
     g = g.sort_values('gene_pctile', ascending=False)
     print(f'\n{out} in the test cell (n={len(g)}):')
     print(g[['rsid', 'disease', 'target_gene', 'cell', 'signed', 'atac_signed', 'direction_readout',
-             'expected_sign', 'sign_ok', 'rank', 'n_genes', 'gene_pctile', 'dist_rank', 'tss_distance']]
+             'direction_grade', 'direction_flag', 'expected_sign', 'sign_ok', 'rank', 'n_genes',
+             'gene_pctile', 'dist_rank', 'tss_distance']]
           .round(4).to_string(index=False))
     if len(g) >= 5:
         w = wilcoxon(g.gene_pctile - 0.5, alternative='greater')
@@ -235,17 +252,36 @@ for out, g in tg_exp.groupby('output_type'):
         print(f'  vs distance baseline: model ranks the target better in {better}/{len(cmp)}, '
               f'worse in {worse}, tied in {len(cmp) - better - worse} '
               f'(nearest gene is the target in {int((cmp.dist_rank == 1).sum())}/{len(cmp)})')
+
+    # Stratified direction evaluation by evidence grade (A+B endogenous vs C heterologous reporter)
+    ab = g[g.direction_grade.isin(['A', 'B']) & g.sign_ok.notna()]
+    ab_expr = ab[ab.direction_readout == 'gene_expression']
+    ab_clean = ab_expr[ab_expr.direction_flag == 'clean']
+    ab_atac_ok = pd.Series(np.sign(ab.atac_signed) == ab.expected_sign, index=ab.index)[ab.atac_signed.notna()]
+    gc = g[(g.direction_grade == 'C') & g.sign_ok.notna()]
+    gc_clean = gc[gc.direction_flag == 'clean']
+
+    print('  --- Direction concordance (stratified by evidence grade) ---')
+    _fmt_binom(f'Primary Grade A+B (matched readout: {out}/scATAC)', ab.sign_ok)
+    _fmt_binom(f'Primary Grade A+B (gene_expression on {out})', ab_expr.sign_ok)
+    _fmt_binom(f'Primary Grade A+B clean (excl. isoform/bulk disputed, on {out})', ab_clean.sign_ok)
+    _fmt_binom('Primary Grade A+B local chromatin sign (tested on scATAC)', ab_atac_ok)
+    _fmt_binom('Secondary Grade C (heterologous reporter, tested on scATAC)', gc.sign_ok)
+    _fmt_binom('Secondary Grade C clean (excl. |log2FC|<0.25, tested on scATAC)', gc_clean.sign_ok)
     for readout, k in g.dropna(subset=['sign_ok']).groupby('direction_readout'):
-        n_ok = int(k.sign_ok.sum())
-        b = binomtest(n_ok, len(k), 0.5, alternative='greater') if len(k) else None
-        print(f'  direction ({readout}, tested on {"scATAC" if readout == "element_activity" else out}): '
-              f'{n_ok}/{len(k)} match the literature' + (f', p={b.pvalue:.3g}' if len(k) >= 5 else ''))
-    # liver control for the expression sign: same genes, the negative-control condition
-    liv = tg[(tg.cell == 'hepatocyte') & (tg.output_type == out) & (tg.direction_readout == 'gene_expression')].copy()
+        _fmt_binom(f'Combined A+B+C ({readout}, tested on {"scATAC" if readout == "element_activity" else out})',
+                   k.sign_ok)
+
+    # liver control for Grade A+B expression rows: check both raw sign and effect attenuation
+    liv = tg[(tg.cell == 'hepatocyte') & (tg.output_type == out)
+             & (tg.direction_readout == 'gene_expression') & tg.direction_grade.isin(['A', 'B'])].copy()
     liv = liv.dropna(subset=['expected_sign'])
     if len(liv):
         ok = int((np.sign(liv.signed) == liv.expected_sign).sum())
-        print(f'  (liver control, expression rows: {ok}/{len(liv)} match)')
+        med_brain = ab_expr.signed.abs().median() if len(ab_expr) else np.nan
+        med_liv = liv.signed.abs().median()
+        print(f'  (liver control, Grade A+B expression rows: {ok}/{len(liv)} raw sign match; '
+              f'median |signed| test_cell={med_brain:.4f} vs hepatocyte={med_liv:.4f})')
 
 # ---------- S3: does the published cell type rank first? ------------------------------
 print('\n' + '=' * 110)
@@ -254,13 +290,23 @@ print('=' * 110)
 rng = np.random.default_rng(0)
 want = pc.set_index('variant_id').expected_condition.dropna()
 
-for out in ['SC_ATAC'] + EXPR:
+for out in ['SC_ATAC', 'SC_ATAC_OBS'] + EXPR + ['SC_GENE_EXPRESSION_OBS']:
+    obs_only = out.endswith('_OBS')
+    base_out = out[:-4] if obs_only else out
+    pc_sub = pc_raw[pc_raw.imputation_mode == 'observed'] if obs_only else pc_raw
+    bg_sub = bg[bg.imputation_mode == 'observed'] if obs_only else bg
     # positive controls: the published target gene for expression, the variant itself for ATAC
-    if out == 'SC_ATAC':
-        v = (pc_raw[pc_raw.output_type == out].assign(a=lambda x: x.raw_score.abs())
+    if base_out == 'SC_ATAC':
+        v = (pc_sub[pc_sub.output_type == base_out].assign(a=lambda x: x.raw_score.abs())
              .groupby(['variant_key', 'cell']).a.max().unstack('cell'))
+    elif obs_only:
+        pc_tg_obs = (pc_sub[pc_sub.output_type == base_out].assign(a=lambda x: x.raw_score.abs())
+                     .groupby(['variant_key', 'cell', 'gene_name']).a.max().reset_index()
+                     .merge(pc[['variant_id', 'target_gene']].rename(columns={'variant_id': 'variant_key'}),
+                            left_on=['variant_key', 'gene_name'], right_on=['variant_key', 'target_gene']))
+        v = pc_tg_obs.pivot_table(index='variant_key', columns='cell', values='a')
     else:
-        v = (tg[tg.output_type == out].assign(a=lambda x: x.max_abs)
+        v = (tg[tg.output_type == base_out].assign(a=lambda x: x.max_abs)
              .pivot_table(index='variant_key', columns='cell', values='a'))
     v = v.reindex(columns=BRAIN).dropna()
     v = v[v.index.isin(want.index)]
@@ -273,11 +319,11 @@ for out in ['SC_ATAC'] + EXPR:
 
     # background: one designated gene per variant, chosen cell-neutrally (largest mean
     # |score| across the brain conditions), then the same ranking across cells
-    if out == 'SC_ATAC':
-        bv = (bg[bg.output_type == out].assign(a=lambda x: x.raw_score.abs())
+    if base_out == 'SC_ATAC':
+        bv = (bg_sub[bg_sub.output_type == base_out].assign(a=lambda x: x.raw_score.abs())
               .groupby(['variant_key', 'cell']).a.max().unstack('cell'))
     else:
-        bgg = (bg[bg.output_type == out].assign(a=lambda x: x.raw_score.abs())
+        bgg = (bg_sub[bg_sub.output_type == base_out].assign(a=lambda x: x.raw_score.abs())
                .groupby(['variant_key', 'gene_name', 'cell']).a.max().unstack('cell'))
         bgg = bgg.reindex(columns=BRAIN).dropna()
         pick = bgg.mean(axis=1).groupby(level='variant_key').idxmax()

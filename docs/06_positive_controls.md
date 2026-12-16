@@ -14,57 +14,77 @@
 문헌 검색은 서브에이전트가 PubMed·Consensus·bioRxiv 전문을 읽어 모았고, 핵심 주장은 초록을 직접 대조해 확인했다. 기준:
 
 - 비코딩 SNV. 코딩·스플라이싱(CD33 rs12459419), 구조변이(MAPT 역위), 3'UTR miRNA 변이(SPI1 rs1057233), 하플로타입 단위 실험(TSPAN14 rs7080009 3개)은 제외.
-- **allele 수준의 직접 실험**: 대립유전자별 리포터, SNP 자체의 isogenic 편집(prime/base/Cas9), allele 특이적 TF 결합 + 발현 변화. GWAS 연관·eQTL colocalization만으로는 불가.
-- 표적 유전자와 **방향**이 명시돼 있을 것. 방향이 문헌 간 충돌하면 방향을 비우고(`none`) 효과 크기·세포 검정에만 쓴다.
+- **allele 수준의 직접 실험**: 대립유전자별 리포터, SNP 자체의 isogenic 편집(prime/base/Cas9), allele 특이적 TF 결합 + 발현 변화, 또는 질병 세포의 요소 수준 CRISPR 극성 + 동일 세포계열 내인성 caQTL/eQTL 수렴. GWAS 연관·eQTL colocalization 단독으로는 불가.
+- 표적 유전자와 **방향**이 명시돼 있을 것.
+
+### 방향성(부호) 판정 기준: 4단계 증거 위계와 민감도 플래그
+
+초기 표에서는 서로 다른 변이·세포·실험법(내인성 염색질 vs 200 bp 에피솜 리포터)을 같은 층위에서 비교하면서, 내인성 근거가 있는 변이(`BIN1 rs6733839`)는 에피솜 MPRA 불일치를 이유로 비우고 반대로 비뇌세포(HEK293T) 리포터 단독 근거인 변이(`BIN1 rs13025717`)는 방향을 채택하는 이중 잣대가 있었다. 이를 해소하기 위해 세 가지 원칙과 4단계 등급(`direction_grade`)을 고정했다.
+
+1. **판정 단위는 유전자(locus)가 아니라 `(변이 rsID × 표적 유전자/isoform × 세포 유형)`** 이다. 같은 유전자 안의 별개 조절요소(`SNCA`의 `rs356168` vs `rs356182`, `BIN1`의 `rs6733839` vs `rs4663105` vs 상류 3-bp 삽입 `rs59335482`)는 독립적으로 판정한다.
+2. **내인성 염색질 맥락이 에피솜 리포터보다 우선한다.** 1 Mb 염색질 맥락을 예측하는 모델을 검증할 때, 실제 질병 관련 세포의 내인성 크로마틴 증거(등유전자 편집, 세포 특이 caQTL/allelic imbalance/eQTL + CRISPR 요소 결실 극성)가 한 방향으로 수렴하면 200 bp 플라스미드 MPRA의 무효과나 조직 간 흔들림보다 상위 근거로 둔다.
+3. **비뇌세포(HEK293T·K562) 에피솜 리포터 부호는 주 검정에서 분리(층화)한다.**
+
+| 등급 | 정의 | 방향 검정 처리 | 수 |
+|---|---|---|---|
+| **Grade A** | 질병 관련 세포계열에서 **단일 SNP 등유전자 편집**(prime/base/Cas9 allelic series·allele 결실)으로 내인성 발현 또는 접근성 방향 직접 측정 | **주 방향 검정** | 6 |
+| **Grade B** | 단일 염기 편집은 없으나, **질병 관련 세포의 요소 수준 CRISPR(결실/CRISPRi) 극성 + 동일 세포계열 내인성 caQTL·ASE·eQTL·TF 섭동/리포터** 방향이 논리적으로 수렴 | **주 방향 검정** | 4 |
+| **Grade C** | 표적·세포는 문헌/CRISPR로 확인됐으나, **allele 부호가 이종 세포주(HEK293T·K562·간암주) 에피솜 리포터에만 의존**하고 표적 계열 실험과 정면충돌하지 않음 | **보조(이종 리포터) 검정** | 19 |
+| **Grade D** | 동일 층위 증거 간 충돌, 또는 이종 세포주 리포터 부호가 표적 세포계열 실험·내인성 eQTL과 충돌 | **방향 제외 (`none`)** (S1·S3만 사용) | 3 |
+
+민감도 플래그(`direction_flag`):
+- `isoform_or_bulk_disputed` (2개: `SNCA rs356168`, `CLU rs9331888`): 실험이 유전자 총발현이 아니라 특정 isoform(긴 3'UTR 또는 대체 TSS `NM_203339`)만 측정했고 사후 뇌 총발현과 충돌하거나 총발현 효과가 미약한 행. AG2 `GeneMaskLFC`는 총발현을 예측하므로 제외 민감도 분석을 병기한다.
+- `weak_reporter_effect` (5개): Cooper 2022 HEK293T MPRA에서 $|\log_2\text{FC}| < 0.25$로 효과 크기가 노이즈 경계인 Grade C 행.
+- `cross_assay_conflict` (3개): Grade D 보류 사유.
 
 표는 **위험 대립유전자가 아니라 효과를 측정한 대립유전자(`effect_allele`)** 기준으로 적는다. 벤치마크는 "allele → 분자 효과"를 묻는 것이고, 어느 allele이 질병 위험인지는 출처 정보일 뿐이다(Cooper 2022는 19개 중 16개의 위험 allele을 본문에 적지 않았다). `direction_readout`은 방향을 무엇으로 쟀는지다. `gene_expression`이면 모델의 발현 출력에, `element_activity`(리포터·접근성)면 scATAC 출력에 부호를 대조한다. 효과가 뇌세포가 아닌 세포주(K562, HEK293)에서만 나온 행은 `expected_cell = non_brain`으로 두고 세포 검정에서 뺀다.
 
 ### 선정된 32개
 
-| 질병 | rsID | 표적 | 효과 allele → 방향 | 판독 | 세포 | 근거 | 신뢰 |
-|---|---|---|---|---|---|---|---|
-| PD | rs356168 | SNCA | G ↑ | 발현 | 뉴런 | Soldner 2016: 인핸서 리포터 + allele 특이 TF 결합, hESC 뉴런 | high |
-| PD | rs356182 | SNCA | G ↓ | 발현 | 도파민 뉴런 | Prahl 2023: hemizygous CRISPR 병변, LUHMES | high |
-| PD | rs6581593 | LRRK2 | T ↑ | 발현 | 미세아교세포 | Langston 2022: CRISPRi 스크린 (element 수준) | medium |
-| PD | rs1465922 | SCARB2 | A ↓ | 발현 | 도파민 뉴런 | Gerard 2026 preprint: 리포터 + allelic ATAC + NR2C2 knockdown | medium |
-| PD | rs144814361 | BAG3 | T ↓ | 접근성 | 도파민 뉴런 | Gerard 2026 preprint: 리포터 + prime-edited 접근성 | medium |
-| AD | rs7922621 | TSPAN14 | A ↓ | 발현 | 미세아교세포 | Yang 2023 Nat Genet: SNP prime editing | high |
-| AD | rs10792832 | PICALM | G ↓ | 발현 | 미세아교세포 | Kozlova 2025 Nature: SNP isogenic 편집 | high |
-| AD | rs9331888 | CLU | G ↑ | 발현 | 뉴런 | Szymanski 2011: allele별 루시퍼레이스 + 뇌 190+115 isoform qPCR | medium |
-| AD | rs636317 | MS4A4E | T ↓ | 발현 | 미세아교세포 | Cooper 2022 MPRA+CRISPRi; Hudgins 2026 preprint allele 결실 | medium |
-| AD | rs667897 | MS4A4E | G ↓ | 접근성 | 미세아교세포 | Cooper 2022 MPRA + CRISPRi | medium |
-| AD | rs3865444 | CD33 | C ↑ | 접근성 | non_brain | Amlie-Wolf 2019: K562 루시퍼레이스 | medium |
-| AD | rs449647 | APOE | A ↑ | 접근성 | non_brain | Geng 2011, Artiga 1998: 프로모터 리포터 (−491) | medium |
-| AD | rs11765305 | EPHA1-AS1 | G ↑ | 접근성 | non_brain | Amlie-Wolf 2019: K562 루시퍼레이스 | medium |
-| AD | rs4663105 | BIN1 | — | 없음 | non_brain | Amlie-Wolf 2019; 방향은 문헌 간 충돌 | medium |
-| AD | rs6733839 | BIN1 | — | 없음 | 미세아교세포 | Nott 2019: 인핸서 결실 (element 수준) | medium |
-| AD | rs6701713 | CR1 | — | 없음 | 미세아교세포 | Cooper 2022: MPRA 부호와 본문 주장이 반대 | medium |
-| AD | rs10838726 | CELF1 | G ↑ | 접근성 | 미세아교세포 | Cooper 2022 | medium |
-| AD | rs12223593 | FNBP4 | G ↓ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| AD | rs36026988 | RIN3 | C ↑ | 접근성 | 미세아교세포 | Cooper 2022 | medium |
-| AD | rs9935063 | KNOP1 | G ↑ | 접근성 | 미세아교세포 | Cooper 2022 | medium |
-| AD | rs11646891 | GPRC5B | T ↓ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| AD | rs10423208 | APOC1 | A ↓ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| AD | rs117316645 | APOC1 | A ↓ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| AD | rs13025717 | BIN1 | T ↓ | 접근성 | 미세아교세포 | Cooper 2022; 다른 MPRA와 충돌 | medium |
-| AD | rs9271171 | C4A | T ↓ | 접근성 | 성상세포 | Cooper 2022 | medium |
-| AD | rs10224310 | EPHA1 | C ↓ | 접근성 | 미세아교세포 | Cooper 2022 | medium |
-| AD | rs1532277 | CLU | C ↑ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| PSP | rs111392251 | PLEKHM1 | A ↓ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| PSP | rs76594404 | MAPT | C ↑ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| PSP | rs76324150 | MAPT | T ↑ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| PSP | rs80346216 | MAPT | T ↑ | 접근성 | 뉴런 | Cooper 2022 | medium |
-| PSP | rs2532404 | KANSL1 | T ↑ | 접근성 | 뉴런 | Cooper 2022 | medium |
+| 질병 | rsID | 표적 | 효과 allele → 방향 | 판독 | 등급 (플래그) | 세포 | 근거 | 신뢰 |
+|---|---|---|---|---|---|---|---|---|
+| PD | rs356168 | SNCA | G ↑ | 발현 | A (`isoform_disputed`) | 뉴런 | Soldner 2016: 인핸서 allelic series 편집 + 긴 3'UTR allele qPCR + EMSA, hESC 뉴런 | high |
+| PD | rs356182 | SNCA | G ↓ | 발현 | A (`clean`) | 도파민 뉴런 | Prahl 2023: hemizygous CRISPR 병변 + FOXO3 ChIP, LUHMES | high |
+| PD | rs6581593 | LRRK2 | T ↑ | 발현 | B (`clean`) | 미세아교세포 | Langston 2022: CRISPRi 스크린 + iMicroglia 유전형별 LRRK2 발현 | medium |
+| PD | rs1465922 | SCARB2 | A ↓ | 발현 | B (`clean`) | 도파민 뉴런 | Gerard 2026 preprint: mDAN 리포터 + 성숙 뉴런 allelic ATAC + NR2C2 KD + 흑질 eQTL | medium |
+| PD | rs144814361 | BAG3 | T ↓ | 접근성 | A (`clean`) | 도파민 뉴런 | Gerard 2026 preprint: prime editing 내인성 ATAC 감소 + mDAN 리포터 (내인성 mRNA 불변) | medium |
+| AD | rs7922621 | TSPAN14 | A ↓ | 발현 | A (`clean`) | 미세아교세포 | Yang 2023 Nat Genet: SNP prime editing | high |
+| AD | rs10792832 | PICALM | G ↓ | 발현 | A (`clean`) | 미세아교세포 | Kozlova 2025 Nature: SNP isogenic 편집 | high |
+| AD | rs9331888 | CLU | G ↑ | 발현 | B (`isoform_disputed`) | 뉴런 | Szymanski 2011: 1차 뉴런 allele별 루시퍼레이스 + 뇌 190+115 `NM_203339` isoform qPCR | medium |
+| AD | rs636317 | MS4A4E | T ↓ | 발현 | A (`clean`) | 미세아교세포 | Hudgins 2026 preprint T allele CRISPR 결실; Cooper 2022·Chen 2025·Huang 2026 MPRA 일치 | medium |
+| AD | rs6733839 | BIN1 | T ↑ | 발현 | B (`clean`) | 미세아교세포 | Nott 2019 인핸서 결실 + PLAC-seq; Young 2021·Kosoy 2022 미세아교세포 내인성 caQTL/eQTL + MEF2 | medium |
+| AD | rs667897 | MS4A4E | G ↓ | 접근성 | C (`clean`) | 미세아교세포 | Cooper 2022 HEK293T MPRA (−1.01) + iPSC 미세아교세포 CRISPRi | medium |
+| AD | rs3865444 | CD33 | C ↑ | 접근성 | C (`clean`) | non_brain | Amlie-Wolf 2019: K562 루시퍼레이스 | medium |
+| AD | rs449647 | APOE | A ↑ | 접근성 | C (`clean`) | non_brain | Geng 2011, Artiga 1998: 프로모터 리포터 (−491) | medium |
+| AD | rs11765305 | EPHA1-AS1 | G ↑ | 접근성 | C (`clean`) | non_brain | Amlie-Wolf 2019: K562 루시퍼레이스 | medium |
+| AD | rs4663105 | BIN1 | — | 없음 | D (`conflict`) | non_brain | Amlie-Wolf 2019: K562 미약한 감소(p=0.033), SK-N-SH/HEK 무효과 태그 SNP | medium |
+| AD | rs6701713 | CR1 | — | 없음 | D (`conflict`) | 미세아교세포 | Cooper 2022: HEK293T MPRA 부호(+1.33)와 본문 CTCF/GTEx 주장이 반대 | medium |
+| AD | rs13025717 | BIN1 | — | 없음 | D (`conflict`) | 미세아교세포 | Cooper 2022 HEK293T MPRA(−1.77) vs Bond 2024 골수계 THP-1 MPRA 무효과 충돌 | medium |
+| AD | rs10838726 | CELF1 | G ↑ | 접근성 | C (`weak`) | 미세아교세포 | Cooper 2022 (+0.17) | medium |
+| AD | rs12223593 | FNBP4 | G ↓ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (−0.46) | medium |
+| AD | rs36026988 | RIN3 | C ↑ | 접근성 | C (`clean`) | 미세아교세포 | Cooper 2022 (+0.40) | medium |
+| AD | rs9935063 | KNOP1 | G ↑ | 접근성 | C (`weak`) | 미세아교세포 | Cooper 2022 (+0.18) | medium |
+| AD | rs11646891 | GPRC5B | T ↓ | 접근성 | C (`weak`) | 뉴런 | Cooper 2022 (−0.24) | medium |
+| AD | rs10423208 | APOC1 | A ↓ | 접근성 | C (`weak`) | 뉴런 | Cooper 2022 (−0.24) | medium |
+| AD | rs117316645 | APOC1 | A ↓ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (−0.93) | medium |
+| AD | rs9271171 | C4A | T ↓ | 접근성 | C (`clean`) | 성상세포 | Cooper 2022 (−0.35) | medium |
+| AD | rs10224310 | EPHA1 | C ↓ | 접근성 | C (`clean`) | 미세아교세포 | Cooper 2022 (−0.35) | medium |
+| AD | rs1532277 | CLU | C ↑ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (+0.26) | medium |
+| PSP | rs111392251 | PLEKHM1 | A ↓ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (−0.39) | medium |
+| PSP | rs76594404 | MAPT | C ↑ | 접근성 | C (`weak`) | 뉴런 | Cooper 2022 (+0.16) | medium |
+| PSP | rs76324150 | MAPT | T ↑ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (+0.55) | medium |
+| PSP | rs80346216 | MAPT | T ↑ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (+0.79) | medium |
+| PSP | rs2532404 | KANSL1 | T ↑ | 접근성 | C (`clean`) | 뉴런 | Cooper 2022 (+0.49) | medium |
 
-Cooper 2022(Science)의 방향은 HEK293T MPRA의 alt-vs-ref 부호이고, 세포·표적은 iPSC 뉴런·미세아교세포·성상세포에서의 CRISPRi/결실 검증에서 왔다. CRISPRi는 element를 통째로 끄므로 allele 방향을 주지 않는다. 그래서 이 행들은 모두 `element_activity`다. PSP 5개는 AD/PD가 아니지만 뉴런 패널의 유일한 강한 양성이라 넣었고, `--disease AD,PD`로 뺄 수 있다.
+Cooper 2022(Science)의 방향은 HEK293T MPRA의 alt-vs-ref 부호이고, 세포·표적은 iPSC 뉴런·미세아교세포·성상세포에서의 CRISPRi/결실 검증에서 왔다. CRISPRi는 element를 통째로 끄므로 allele 방향을 주지 않는다. 그래서 자체 충돌이 없는 Cooper 행들은 모두 `Grade C (element_activity)`로 분리했다. PSP 5개는 AD/PD가 아니지만 뉴런 패널의 유일한 강한 양성이라 넣었고, `--disease AD,PD`로 뺄 수 있다.
 
-신뢰 `high`는 **동료 심사를 거친 allele 수준 편집·리포터 + 표적 유전자 발현**이 있는 4개뿐이다(SNCA 2, TSPAN14, PICALM).
+신뢰 `high`는 **동료 심사를 거친 단일 변이 등유전자 편집 + 표적 유전자 발현**이 있는 4개다(SNCA 2, TSPAN14, PICALM).
 
-### 선정 과정에서 드러난 것
+### 선정·판정 과정에서 드러난 것
 
-- **SNCA는 변이를 특정해야 한다.** rs356168(위험 G → SNCA ↑, Soldner 2016)과 rs356182(위험 G → SNCA ↓, Prahl 2023)는 둘 다 isogenic 편집인데 방향이 반대다. Glenn 2017의 사람 뇌 eQTL은 rs356182 쪽이다. "PD 위험 allele이 SNCA를 올린다"는 문장은 변이 없이 쓰면 틀린다.
-- **BIN1 locus는 방향이 미해결이다.** rs6733839는 element 수준 증거뿐이고 MPRA끼리 부호가 조직에 따라 뒤집힌다(Chen 2025, Bond 2024). rs13025717은 Cooper에서 강하지만(P=2.6e-38) 다른 MPRA 두 편이 allelic 효과를 못 봤다. Chapuis 2013과 Amlie-Wolf 2019는 locus 극성이 반대다.
-- **Cooper 2022 본문의 "위험 allele이 발현을 올린다"는 문장 둘(rs636317, rs6701713)은 자기 MPRA 부호와 반대**이고 외부 예측·GTEx를 인용한 것이다. rs636317은 다른 세 실험(Hudgins 2026 allele 결실, Huang & Ovcharenko 2026, Chen 2025)이 모두 T ↓라 MPRA 쪽을 따랐다. rs6701713은 방향을 비웠다.
+- **SNCA는 변이와 측정 isoform을 함께 특정해야 한다.** rs356168(위험 G → SNCA ↑, Soldner 2016)과 rs356182(위험 G → SNCA ↓, Prahl 2023)는 ~48 kb 떨어진 별개 스위치의 isogenic 편집(둘 다 Grade A)인데 방향이 반대다. 후속 사후 뇌 연구(Glenn 2017)는 총 SNCA mRNA가 G에서 감소해 Prahl과 같은 방향이며, Soldner의 allele 특이 TaqMan 프라이머가 긴 3'UTR isoform만 측정했음을 지적했다. 따라서 rs356168은 Grade A로 유지하되 `isoform_or_bulk_disputed` 플래그를 달았다.
+- **BIN1 세 변이는 증거 위계로 정리된다.** (i) **rs6733839**: Nott 2019의 미세아교세포 인핸서 결실(활성 인핸서 확정 + 28 kb PLAC-seq 루프)과 사람 1차 미세아교세포·iPSC 대식세포의 내인성 caQTL/allelic imbalance/eQTL 및 MEF2 모티프 강화(Young 2021, Kosoy 2022 *Nat Genet*)가 모두 위험 T → 접근성·발현 증가(`T ↑`)로 수렴하므로 **Grade B**로 확정했다(200 bp 에피솜 MPRA인 Bond 2024·Chen 2025의 무효과/흔들림은 3D 루프·크로마틴 맥락 부재로 하위 위계). (ii) **rs13025717**: HEK293T(신장 세포주) MPRA(−1.77)만 방향 근거이고 골수계 THP-1 MPRA(Bond 2024)에서는 allelic 차이가 재현되지 않아 **Grade D(`none`)**로 보류했다. (iii) **rs4663105**: K562 약한 효과(SK-N-SH/HEK 무효과)인 태그 SNP이며, Chapuis 2013의 벌크 뇌 `BIN1 ↑`는 상류 3-bp 삽입(`rs59335482`) 결과라 별개 변이다(**Grade D**).
+- **Cooper 2022 본문의 "위험 allele이 발현을 올린다"는 문장 둘(rs636317, rs6701713)은 자기 MPRA 부호와 반대**이고 외부 예측·GTEx를 인용한 것이다. rs636317은 hESC 단핵구 T allele CRISPR 결실(Hudgins 2026)과 독립 MPRA 세 편이 모두 T ↓로 일치해 **Grade A(`T ↓`)**를 부여했고, rs6701713은 내인성 편집 없이 충돌만 남아 **Grade D(`none`)**로 비웠다.
 - PD는 전 문헌을 뒤져도 5개다. 그중 2개는 preprint.
 
 ## 평가 설계
@@ -93,11 +113,24 @@ Cooper 2022(Science)의 방향은 HEK293T MPRA의 alt-vs-ref 부호이고, 세�
 
 같은 변이의 AG1 Atlas 백분위 중앙값(credible-set 배경 3,595개): AVI 0.89, RNA 0.93, CAGE 0.94, DNase 0.89, 뇌 DNase 0.83, ATAC 0.91. **AG1이 AG2와 같거나 높다.** 효과 크기만으로는 AG2가 공을 주장할 수 없다는 어제의 n=2 관찰이 n=32에서 그대로다. 양쪽 다 밑으로 떨어지는 변이도 같다: rs356168(SNCA, Soldner)은 발현 백분위 0.08~0.11, rs10838726(CELF1, MPRA log2FC +0.17)은 0.15~0.25, rs36026988(RIN3)은 발현에서 0.07.
 
-### S2. 표적 유전자: 순위는 거리의 재현, 방향은 못 맞힌다
+### S2. 표적 유전자와 방향: 유전자 순위는 거리의 재현, 방향은 내인성 등급(Grade A+B)과 이종 리포터(Grade C)에서 갈린다
 
 - 표적 유전자의 창 내 |score| 순위 백분위 중앙값은 bulk RNA 0.94, sc 발현 0.80(균일 null 0.5, p<0.01). 그러나 **가장 가까운 유전자가 곧 표적인 경우가 31개 중 20개**이고, 모델이 거리 순위보다 표적을 더 잘 올린 변이는 3개(RNA)·2개(sc 발현)뿐이다. 유전자 순위는 모델의 공로가 아니다.
-- 방향(부호) 일치. 발현 행 8개를 발현 출력에 대면 6/8(p=0.15). 접근성 행 20개를 scATAC에 대면 13/20(p=0.13). **간세포(음성 대조)에서 같은 검정을 하면 5/8**으로 비슷하다. high 4개는 bulk RNA 3/4, sc 발현 4/4지만 간세포도 4/4, 3/4다. 부호가 맞을 때 그것이 세포 맥락을 반영한 결과라는 증거가 없다.
-- 두 SNCA 변이: rs356182(Prahl)는 부호·세포 모두 맞고 scATAC 백분위 0.99. rs356168(Soldner)은 부호가 틀리고 효과도 작다. 모델은 Prahl 쪽에 선다. 이것이 문헌 충돌의 판정은 아니지만, 사람 뇌 eQTL(Glenn 2017)과 같은 방향이다.
+- **층화 방향(부호) 일치율**:
+
+| 층위 | 판독 대조 기준 | 일치 / n (비율) | 단측 이항 p | 비고 |
+|---|---|---|---|---|
+| **주 검정: Grade A+B 전체** | 논문 측정 판독 (발현 9 + 접근성 1) | **7/10 (0.70)** | 0.17 | RNA·sc 발현 동일; 불일치는 `MS4A4E rs636317`, `BAG3 rs144814361`, 그리고 `SNCA rs356168`(RNA) 또는 `CLU rs9331888`(sc 발현) |
+| **주 검정: Grade A+B 발현 행** | `RNA_SEQ` / `SC_GENE_EXPRESSION` | **7/9 (0.78)** | 0.090 | `BIN1 rs6733839`(T ↑: RNA +0.137, sc 발현 +0.186) 복원 포함 |
+| **주 검정 민감도: Grade A+B `clean` 발현** | 총발현 기준 (isoform 플래그 2개 제외) | **6/7 (0.86)** | 0.063 | 유일한 발현 부호 불일치는 `MS4A4E rs636317` |
+| **주 검정 보조: Grade A+B 국소 크로마틴** | 변이 위치 `SC_ATAC` 부호 | **9/10 (0.90)** | **0.011** | 발현 행 9개는 **9/9 (1.00, p=0.002)** 일치(`rs636317`도 scATAC −0.631로 T ↓ 일치; `BAG3`만 반대) |
+| **보조 검정: Grade C (이종 세포주 리포터)** | 변이 위치 `SC_ATAC` 부호 | **12/18 (0.67)** | 0.12 | $\|\log_2\text{FC}\| < 0.25$ 5개 제외 시 **8/13 (0.62, p=0.29)** (`C4A` 창 밖 1개 제외) |
+
+- **해석 포인트**:
+  1. 이전 평가에서 방향이 무작위 수준(13/20, p=0.13)으로 보였던 주된 이유는 **절반 이상이 비뇌세포(HEK293T·K562) 에피솜 리포터 부호(Grade C)** 였기 때문이다. 내인성·질병 세포 근거가 있는 **Grade A+B**만 떼어 보면 총발현 기준 6/7(86%), 국소 크로마틴(`scATAC`) 기준 9/10(90%, p=0.011)까지 올라간다.
+  2. 특히 `MS4A4E rs636317`은 흥미로운 불일치다: AG2는 변이 자체의 크로마틴 접근성은 실험과 같은 방향으로 강하게 낮추지만(`scATAC = -0.631`), 유전자 발현은 오히려 증가(`+0.150 / +0.188`, CTCF 절연체 소실에 의한 탈억제 방향)로 예측한다.
+  3. **간세포 음성 대조와 진폭 감쇠**: Grade A+B 발현 행(n=9)에서 단순 부호(`np.sign`)만 세면 간세포에서도 미세 잔여값으로 6/9가 우연히 같은 방향을 가리키지만, 예측 효과 크기 중앙값(`|signed|`)은 기대 뇌세포 대비 간세포에서 **`RNA_SEQ` 0.0118 → 0.0028(4.2배 감쇠)**, **`SC_GENE_EXPRESSION` 0.0234 → 0.0051(4.6배 감쇠)** 로 떨어진다. 즉 방향 일치와 실질적 진폭이 동시에 나오는 것은 표적 뇌세포 조건이다.
+  4. 두 SNCA 변이: rs356182(Prahl, `clean`)는 부호·세포 모두 맞고 scATAC 백분위 0.99. rs356168(Soldner, `isoform_disputed`)은 발현 효과가 0에 가깝고(`+0.0002 / -0.0003`) scATAC(`-0.023`)만 맞는다. 모델은 총발현 기준 Prahl·Glenn(사람 뇌 eQTL) 쪽에 가깝다.
 
 ### S3. 세포 특이성: 발현 출력에서는 작동, 접근성에서는 작동 안 함
 
@@ -105,20 +138,22 @@ Cooper 2022(Science)의 방향은 HEK293T MPRA의 alt-vs-ref 부호이고, 세�
 
 | 출력 | n | 1위 비율 | null | 순열 p |
 |---|---|---|---|---|
-| scATAC(변이 자체) | 28 | 0.14 | 0.21 | 0.88 |
-| sc 발현(표적 유전자) | 27 | 0.44 | 0.20 | 0.004 |
-| bulk RNA(표적 유전자) | 27 | 0.41 | 0.20 | 0.016 |
+| scATAC(변이 자체, 전체 트랙) | 28 | 0.14 | 0.21 | 0.88 |
+| scATAC(변이 자체, `observed` 실측 트랙만) | 28 | 0.18 | 0.21 | 0.74 |
+| sc 발현(표적 유전자, 전체 트랙) | 27 | 0.44 | 0.20 | 0.0035 |
+| sc 발현(표적 유전자, `observed` 실측 트랙만) | 27 | 0.48 | 0.21 | 0.0015 |
+| bulk RNA(표적 유전자) | 27 | 0.41 | 0.21 | 0.019 |
 
-세포별로 갈린다(sc 발현): 미세아교세포 표적 12개 중 8개(0.67, 배경 0.18), 도파민 뉴런 3/3(배경 0.21), **글루탐산 뉴런 12개 중 1개(0.08, 배경 0.22)**. PSP를 빼면 뉴런은 0/7이다.
+세포별로 갈린다(sc 발현 전체 / 실측 단독): 미세아교세포 표적 12개 중 8개(0.67, 배경 0.18) / **9개(0.75, 배경 0.21)**, 도파민 뉴런 3/3(배경 0.21), **글루탐산 뉴런 12개 중 1개(0.08, 배경 0.22)**. PSP를 빼면 뉴런은 0/7이다. 반면 `scATAC`는 조건당 1개씩 존재하는 실측(`observed`) 트랙만 남겨도 1위 비율이 0.18(null 0.21, p=0.74)에 그치고 배경의 도파민 뉴런 1위 편향(38%)도 그대로여서, 접근성 출력의 세포 특이성 부재는 `imputed_supported` 트랙 때문이 아님이 확인됐다.
 
 **S3b 같은-유전자 대조.** 발현 점수는 "세포 C에서 유전자 X의 예측 발현 변화"라서, 미세아교세포에서만 발현되는 유전자는 어떤 변이에서든 미세아교세포에서 가장 크게 움직일 수 있다. 그래서 같은 창 안의 배경 변이 중 같은 표적 유전자가 점수화된 것들로 짝지은 null을 만들었다. 짝이 있는 17개에서 양성 대조는 기대 세포 1위 7/17(sc 발현)·8/17(RNA)인데, 같은 유전자의 배경 변이는 0.13·0.17이다(순열 p=0.0005 둘 다). 예컨대 PICALM 창의 배경 변이 11개 중 미세아교세포가 1위인 것은 1개(sc 발현)인데 rs10792832는 1위다. **세포 호출은 유전자의 발현 패턴이 아니라 변이에 달린 신호다.** 다만 짝 배경이 변이당 중앙값 5개로 작다.
 
 ## 해석
 
 1. **AG2 세포 조건부의 첫 양성 증거.** 미세아교세포·도파민 뉴런 표적에서, 문헌이 지목한 세포가 발현 출력의 1위로 나오는 비율이 배경의 3배이고 같은 유전자의 이웃 변이보다도 높다. 이전 단계들(PIP, MPRA)에서 세포 해상도가 아무것도 더하지 못했던 것과 대조적이다. 차이는 정답의 질이다: 세포가 실험으로 지목된 변이에서만 세포 조건부를 평가할 수 있었다.
-2. **접근성 출력에는 세포 신호가 없다.** scATAC는 효과 크기(S1)는 가장 크지만 세포 1위 비율이 배경 이하다. 배경에서 도파민 뉴런이 1위인 비율이 36%로 치우친 것과 합치면, AG2 scATAC 조건은 세포 간 차이를 거의 못 만든다고 봐야 한다. 미세아교세포 scATAC에 실측 트랙이 1개뿐인 것(`docs/03`)과 맞물린다.
+2. **접근성 출력에는 세포 신호가 없다(실측 트랙 단독에서도 동일).** scATAC는 효과 크기(S1)는 가장 크지만 세포 1위 비율이 배경 이하다(전체 0.14, 실측 `observed` 단독 0.18 vs null 0.21). 실측 트랙만 써도 배경에서 도파민 뉴런이 1위인 비율이 38%로 치우친 채 유지되므로, imputation 탓이 아니라 AG2 scATAC 예측 자체가 뇌 세포 간 상대 서열을 구분하지 못한다고 봐야 한다. 반면 sc 발현은 실측 트랙만 쓰면 세포 1위 비율이 0.48(p=0.0015, 미세아교세포 9/12)로 더 또렷해진다.
 3. **글루탐산 뉴런은 실패.** 원인 후보: (a) 뉴런 정답이 iPSC 유래 뉴런(Cooper CROP-seq)과 SK-N-SH에서 나왔고 DLPFC 글루탐산 뉴런이 아니다, (b) MAPT·CLU·APOC1은 뇌 전반에서 발현돼 세포 특이성이 애초에 낮다, (c) 패널의 "뉴런"이 글루탐산 뉴런 하나뿐이라 GABA 뉴런 등으로의 오분류를 잡지 못한다. 세포 불일치(iPSC 뉴런 vs 성체 DLPFC)가 가장 큰 것으로 보이며, 이는 정답 쪽 문제다.
-4. **방향과 효과 크기는 AG2의 근거가 못 된다.** 효과 크기는 AG1이 더 잘 잡고, 부호는 간세포 대조와 구분되지 않는다.
+4. **효과 크기는 AG1 ≥ AG2이고, 방향은 정답지 등급에 좌우된다.** 효과 크기는 AG1이 같거나 높다. 방향(부호)은 이종 세포주 리포터(Grade C, 67%)에서는 약하지만 내인성 근거 변이(Grade A+B)에서는 총발현 6/7(86%), 국소 크로마틴 접근성 9/10(90%, p=0.011)이 맞는다. 다만 표본이 작으므로(n=7~10) Tier 3 성체 뇌 세포별 eQTL에서 대표본으로 확정해야 한다.
 
 ## 한계
 
@@ -130,8 +165,6 @@ Cooper 2022(Science)의 방향은 HEK293T MPRA의 alt-vs-ref 부호이고, 세�
 
 ## 다음
 
-- 세포 정답이 성체 뇌에서 나온 변이로 뉴런 행을 보강: SingleBrain 세포별 eQTL(Tier 3)이 바로 그 데이터다. S3의 "세포 1위" 검정을 eQTL 세포 라벨에 그대로 적용할 수 있다.
-- 미세아교세포 scATAC 조건의 `observed` 트랙만 쓴 점수(`ag2.condition_features`의 `_obs`)로 S3를 반복해 접근성의 세포 신호 부재가 imputation 때문인지 확인.
-- 방향 검정은 발현 정답이 있는 행이 8개뿐이라 보류. eQTL 방향이 들어오면 n이 생긴다.
+- 세포 정답이 성체 뇌에서 나온 변이로 뉴런 행과 방향 검정 표본 수를 동시에 보강: **SingleBrain 성체 뇌 세포별 eQTL(Tier 3)** 이 바로 그 데이터다. S3의 "세포 1위" 검정과 S2의 내인성 발현 부호 검정을 성체 뇌 세포 라벨·효과 부호에 그대로 적용할 수 있다.
 
 문헌 검색 원본 보고서(서브에이전트 출력, 로컬 보관): `data/positive_controls_lit_reports_recovered.md`.

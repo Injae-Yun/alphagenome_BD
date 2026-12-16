@@ -9,15 +9,20 @@ since those are themselves enriched for regulatory function).
 Three questions, each with its own null:
   S1 effect size   - is max |score| in the upper tail of the background for that
                      (cell, output)?  null: the background distribution itself.
+                     Reported in the published cell when there is one, and as the max over
+                     the five brain cells for every variant.
   S2 gene + sign   - is the published target gene ranked near the top of the genes in the
                      window, and does the alt-vs-ref sign match the published direction?
-                     null: uniform gene ranks; 50% for the sign.
+                     null: uniform gene ranks; 50% for the sign. The sign is tested on the
+                     output the paper measured: expression outputs for `gene_expression`
+                     rows, scATAC for `element_activity` rows (reporter/accessibility only).
   S3 cell          - is the published cell type ranked first among the five brain
                      conditions?  null: the same statistic on background variants with a
                      permuted assignment of expected cells, so any systematic preference
-                     for one cell type is already priced in.
+                     for one cell type is already priced in. Rows whose evidence comes from
+                     a non-brain cell line (`non_brain`) are not in this test.
 
-Usage: eval_positive_controls.py [--min-confidence high]
+Usage: eval_positive_controls.py [--min-confidence high] [--disease AD,PD] [--tag _x]
 """
 import argparse
 import sys
@@ -25,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest, mannwhitneyu, wilcoxon
+from scipy.stats import binomtest, wilcoxon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from agbd.ag2 import BRAIN, CONDITIONS, load_cache
@@ -37,30 +42,38 @@ N_PERM = 2000
 
 p = argparse.ArgumentParser()
 p.add_argument('--min-confidence', default='medium', choices=['high', 'medium'])
+p.add_argument('--disease', default=None, help='comma-separated subset, e.g. AD,PD')
 p.add_argument('--tag', default='')
 args = p.parse_args()
 
 pc = pd.read_csv(ROOT / 'data' / 'positive_controls.csv')
 if args.min_confidence == 'high':
     pc = pc[pc.confidence == 'high']
+if args.disease:
+    pc = pc[pc.disease.isin(args.disease.split(','))]
 raw = load_cache(ROOT / 'data' / 'cache' / 'ag2')
 raw['cell'] = raw.condition.map(CONDITIONS)
 
 scored = set(raw.variant_key)
 missing = pc[~pc.variant_id.isin(scored)]
-pc = pc[pc.variant_id.isin(scored)]
+pc = pc[pc.variant_id.isin(scored)].copy()
 print(f'positive controls: {len(pc)} scored, {len(missing)} not yet scored')
 if len(missing):
     print('  pending:', missing.rsid.tolist())
 if pc.empty:
     sys.exit('nothing to evaluate yet')
+print('  by disease:', pc.disease.value_counts().to_dict(),
+      '| by readout:', pc.direction_readout.value_counts().to_dict(),
+      '| with a brain cell:', int(pc.expected_condition.notna().sum()))
 
-# background = every other cached variant with all five brain conditions present
+# background = every other cached variant with all conditions present
 full = raw.groupby('variant_key').cell.nunique()
 bg_ids = set(full[full >= len(BRAIN) + 1].index) - set(pc.variant_id)
 bg = raw[raw.variant_key.isin(bg_ids)]
 print(f'background: {len(bg_ids)} variants with all conditions\n')
-pd.set_option('display.width', 220)
+pd.set_option('display.width', 250)
+pd.set_option('display.max_rows', 200)
+meta = pc.set_index('variant_id')
 
 
 def per_cell_max(df):
@@ -69,28 +82,54 @@ def per_cell_max(df):
               .groupby(['variant_key', 'cell', 'output_type']).a.max().rename('max_abs'))
 
 
+def pctile_of(values, ref):
+    ref = np.asarray(ref)
+    return np.array([(ref < v).mean() for v in values])
+
+
 # ---------- S1: effect size against the background -----------------------------------
 pc_raw = raw[raw.variant_key.isin(pc.variant_id)]
 bg_max, pc_max = per_cell_max(bg), per_cell_max(pc_raw)
 rows = []
 for (cell, out), g in bg_max.groupby(['cell', 'output_type']):
-    ref = g.to_numpy()
-    for vid, val in pc_max.xs((cell, out), level=('cell', 'output_type')).items():
-        rows.append(dict(variant_id=vid, cell=cell, output_type=out, max_abs=val,
-                         pctile=(ref < val).mean(), n_bg=len(ref)))
-s1 = pd.DataFrame(rows).merge(pc[['variant_id', 'rsid', 'target_gene', 'expected_condition']], on='variant_id')
+    sub = pc_max.xs((cell, out), level=('cell', 'output_type'))
+    for vid, pct in zip(sub.index, pctile_of(sub.to_numpy(), g.to_numpy())):
+        rows.append(dict(variant_id=vid, cell=cell, output_type=out, max_abs=sub[vid], pctile=pct, n_bg=len(g)))
+s1 = pd.DataFrame(rows).merge(pc[['variant_id', 'rsid', 'disease', 'target_gene', 'expected_condition']], on='variant_id')
 s1_exp = s1[s1.cell == s1.expected_condition]
 
-print('=' * 100)
-print('S1. Effect size: percentile of max |score| within the background, in the EXPECTED cell')
-print('=' * 100)
-for out, g in s1_exp.groupby('output_type'):
-    w = wilcoxon(g.pctile - 0.5, alternative='greater') if len(g) >= 6 else None
-    print(f'\n{out}: n={len(g)}, median percentile {g.pctile.median():.2f}, '
-          f'fraction above the background 90th percentile {np.mean(g.pctile > 0.9):.2f}'
+# brain max: one number per variant and output, comparable across rows with and without a cell
+def brain_max(m):
+    m = m.reset_index()
+    return m[m.cell.isin(BRAIN)].groupby(['variant_key', 'output_type']).max_abs.max()
+bm_bg, bm_pc = brain_max(bg_max), brain_max(pc_max)
+bm_rows = []
+for out, g in bm_bg.groupby('output_type'):
+    sub = bm_pc.xs(out, level='output_type')
+    bm_rows.append(pd.DataFrame({'variant_id': sub.index, 'output_type': out, 'brainmax': sub.to_numpy(),
+                                 'pctile_brainmax': pctile_of(sub.to_numpy(), g.to_numpy())}))
+s1_bm = pd.concat(bm_rows).merge(pc[['variant_id', 'rsid', 'disease', 'target_gene', 'expected_condition']], on='variant_id')
+
+print('=' * 110)
+print('S1. Effect size: percentile of max |score| within the background')
+print('=' * 110)
+for out in ['SC_ATAC'] + EXPR:
+    g = s1_exp[s1_exp.output_type == out]
+    b = s1_bm[s1_bm.output_type == out]
+    print(f'\n{out}:')
+    if len(g):
+        w = wilcoxon(g.pctile - 0.5, alternative='greater') if len(g) >= 6 else None
+        print(f'  in the published cell (n={len(g)}): median percentile {g.pctile.median():.2f}, '
+              f'above the background 90th percentile {np.mean(g.pctile > 0.9):.2f}'
+              + (f', Wilcoxon p={w.pvalue:.3g}' if w else ''))
+    w = wilcoxon(b.pctile_brainmax - 0.5, alternative='greater') if len(b) >= 6 else None
+    print(f'  brain max (n={len(b)}): median percentile {b.pctile_brainmax.median():.2f}, '
+          f'above 0.9 {np.mean(b.pctile_brainmax > 0.9):.2f}'
           + (f', Wilcoxon p={w.pvalue:.3g}' if w else ''))
-    print(g.sort_values('pctile', ascending=False)[['rsid', 'target_gene', 'cell', 'max_abs', 'pctile']]
-          .round(3).to_string(index=False))
+    tab = b.merge(g[['variant_id', 'pctile']], on='variant_id', how='left')
+    print(tab.sort_values('pctile_brainmax', ascending=False)
+             [['rsid', 'disease', 'target_gene', 'expected_condition', 'brainmax', 'pctile_brainmax', 'pctile']]
+             .rename(columns={'pctile': 'pctile_in_cell'}).round(3).to_string(index=False))
 
 # ---------- S1b: the same question for AG1/Atlas, which has no cell conditioning -------
 AG1 = ['avi_quantile', 'rna_seq_maxq_all', 'cage_maxq_all', 'dnase_maxq_all',
@@ -104,15 +143,16 @@ if 'poscon' in atlas:
     a_pc = key.join(atlas['poscon'], on='atlas_variant')
     a_bg = pd.concat([v for k, v in atlas.items() if k.startswith('background')])
     a_bg = a_bg[~a_bg.index.isin(key.atlas_variant)]
-    print('\n' + '-' * 100)
+    print('\n' + '-' * 110)
     print(f'S1b. AG1/Atlas on the same variants (background: {len(a_bg)} AD/PD credible-set variants)')
-    print('-' * 100)
+    print('-' * 110)
     have = [c for c in AG1 if c in a_pc.columns and a_pc[c].notna().any()]
     pct = pd.DataFrame({c: [(a_bg[c].dropna() < v).mean() if pd.notna(v) else np.nan
                             for v in a_pc[c]] for c in have}, index=a_pc.rsid)
     print(pct.round(3).to_string())
     print('median percentile per score:')
     print(pct.median().round(3).to_string())
+    print(f'  ({int(a_pc[have[0]].isna().sum())} variants without Atlas scores)' if have else '')
 else:
     print('\n(AG1/Atlas skipped: run atlas_scores.py data/positive_controls.csv '
           'data/results/atlas_features_poscon.csv)')
@@ -127,15 +167,33 @@ gene['n_genes'] = gene.groupby(['variant_key', 'cell', 'output_type']).max_abs.t
 gene['gene_pctile'] = 1 - (gene['rank'] - 0.5) / gene.n_genes
 
 tg = gene.merge(pc[['variant_id', 'rsid', 'target_gene', 'expected_condition', 'expected_sign',
-                    'disease', 'confidence']].rename(columns={'variant_id': 'variant_key'}),
+                    'direction_readout', 'disease', 'confidence']].rename(columns={'variant_id': 'variant_key'}),
                 left_on=['variant_key', 'gene_name'], right_on=['variant_key', 'target_gene'])
-tg_exp = tg[tg.cell == tg.expected_condition].copy()
-tg_exp['sign_ok'] = np.sign(tg_exp.signed) == tg_exp.expected_sign
 lost = set(pc.rsid) - set(tg.rsid)
 if lost:
+    lost_tab = pc[pc.rsid.isin(lost)][['rsid', 'target_gene']]
     print(f'\nWARNING: target gene not among the scored genes for {len(lost)} variant(s): '
-          f'{sorted(lost)} - the gene is outside the window or under another symbol, '
-          f'so these are excluded from S2/S3 rather than counted as failures')
+          f'{lost_tab.to_dict("records")} - the gene is outside the window or under another '
+          f'symbol, so these are excluded from S2/S3 rather than counted as failures')
+
+# test cell: the published brain cell, or for non_brain rows the brain cell where the
+# target gene moves most (cell-neutral choice: max over outputs of |score|)
+best_cell = (tg[tg.cell.isin(BRAIN)].groupby(['variant_key', 'cell']).max_abs.max()
+               .groupby(level='variant_key').idxmax().map(lambda t: t[1]))
+tg['test_cell'] = tg.expected_condition.where(tg.expected_condition.notna(), tg.variant_key.map(best_cell))
+tg_exp = tg[tg.cell == tg.test_cell].copy()
+
+# accessibility sign at the variant itself, per cell: the scATAC track with the largest |score|
+atac = raw[(raw.output_type == 'SC_ATAC') & raw.variant_key.isin(pc.variant_id)].copy()
+atac['a'] = atac.raw_score.abs()
+atac_sign = (atac.sort_values('a', ascending=False).drop_duplicates(['variant_key', 'cell'])
+                 .set_index(['variant_key', 'cell']).raw_score)
+tg_exp['atac_signed'] = [atac_sign.get((v, c), np.nan) for v, c in zip(tg_exp.variant_key, tg_exp.cell)]
+# the sign is tested on the readout the paper measured
+tg_exp['tested_signed'] = np.where(tg_exp.direction_readout == 'element_activity',
+                                   tg_exp.atac_signed, tg_exp.signed)
+valid = tg_exp.expected_sign.notna() & tg_exp.tested_signed.notna()
+tg_exp['sign_ok'] = np.where(valid, np.sign(tg_exp.tested_signed) == tg_exp.expected_sign, np.nan)
 
 # Distance baseline: if the target gene also happens to be the closest gene, a top model
 # rank is no evidence that the model learned anything beyond proximity. Rank the same
@@ -146,8 +204,8 @@ dist_rank = {}
 for vid, g in gene.groupby('variant_key'):
     if vid not in pos.index:
         continue
-    c, p = pos.loc[vid, 'chrom'], pos.loc[vid, 'pos']
-    t = tss[tss.chrom == c].groupby('tss_gene').tss.apply(lambda s: np.min(np.abs(s - p)))
+    c, p0 = pos.loc[vid, 'chrom'], pos.loc[vid, 'pos']
+    t = tss[tss.chrom == c].groupby('tss_gene').tss.apply(lambda s: np.min(np.abs(s - p0)))
     names = g.gene_name.unique()
     d = pd.Series({n: t.get(n, np.inf) for n in names})
     r = d.rank(method='min')
@@ -157,14 +215,15 @@ tg_exp['dist_rank'] = [dist_rank.get((v, g), (np.nan, np.nan))[0]
 tg_exp['tss_distance'] = [dist_rank.get((v, g), (np.nan, np.nan))[1]
                           for v, g in zip(tg_exp.variant_key, tg_exp.gene_name)]
 
-print('\n' + '=' * 100)
+print('\n' + '=' * 110)
 print('S2. Target gene: rank among genes in the window, and sign of the alt-vs-ref effect')
-print('=' * 100)
+print('=' * 110)
 for out, g in tg_exp.groupby('output_type'):
     g = g.sort_values('gene_pctile', ascending=False)
-    print(f'\n{out} in the expected cell (n={len(g)}):')
-    print(g[['rsid', 'target_gene', 'cell', 'signed', 'expected_sign', 'sign_ok', 'rank',
-             'n_genes', 'gene_pctile', 'dist_rank', 'tss_distance']].round(4).to_string(index=False))
+    print(f'\n{out} in the test cell (n={len(g)}):')
+    print(g[['rsid', 'disease', 'target_gene', 'cell', 'signed', 'atac_signed', 'direction_readout',
+             'expected_sign', 'sign_ok', 'rank', 'n_genes', 'gene_pctile', 'dist_rank', 'tss_distance']]
+          .round(4).to_string(index=False))
     if len(g) >= 5:
         w = wilcoxon(g.gene_pctile - 0.5, alternative='greater')
         print(f'  gene rank: median percentile {g.gene_pctile.median():.3f} '
@@ -176,22 +235,24 @@ for out, g in tg_exp.groupby('output_type'):
         print(f'  vs distance baseline: model ranks the target better in {better}/{len(cmp)}, '
               f'worse in {worse}, tied in {len(cmp) - better - worse} '
               f'(nearest gene is the target in {int((cmp.dist_rank == 1).sum())}/{len(cmp)})')
-    known = g.dropna(subset=['expected_sign'])
-    if len(known) >= 5:
-        b = binomtest(int(known.sign_ok.sum()), len(known), 0.5, alternative='greater')
-        print(f'  direction: {int(known.sign_ok.sum())}/{len(known)} match the literature, p={b.pvalue:.3g}')
-        liv = tg[(tg.cell == 'hepatocyte') & (tg.output_type == out)].copy()
-        liv['sign_ok'] = np.sign(liv.signed) == liv.expected_sign
-        liv = liv.dropna(subset=['expected_sign'])
-        if len(liv):
-            print(f'  (liver control, same genes: {int(liv.sign_ok.sum())}/{len(liv)} match)')
+    for readout, k in g.dropna(subset=['sign_ok']).groupby('direction_readout'):
+        n_ok = int(k.sign_ok.sum())
+        b = binomtest(n_ok, len(k), 0.5, alternative='greater') if len(k) else None
+        print(f'  direction ({readout}, tested on {"scATAC" if readout == "element_activity" else out}): '
+              f'{n_ok}/{len(k)} match the literature' + (f', p={b.pvalue:.3g}' if len(k) >= 5 else ''))
+    # liver control for the expression sign: same genes, the negative-control condition
+    liv = tg[(tg.cell == 'hepatocyte') & (tg.output_type == out) & (tg.direction_readout == 'gene_expression')].copy()
+    liv = liv.dropna(subset=['expected_sign'])
+    if len(liv):
+        ok = int((np.sign(liv.signed) == liv.expected_sign).sum())
+        print(f'  (liver control, expression rows: {ok}/{len(liv)} match)')
 
 # ---------- S3: does the published cell type rank first? ------------------------------
-print('\n' + '=' * 100)
+print('\n' + '=' * 110)
 print('S3. Cell specificity: rank of the expected cell among the five brain conditions')
-print('=' * 100)
+print('=' * 110)
 rng = np.random.default_rng(0)
-want = pc.set_index('variant_id').expected_condition
+want = pc.set_index('variant_id').expected_condition.dropna()
 
 for out in ['SC_ATAC'] + EXPR:
     # positive controls: the published target gene for expression, the variant itself for ATAC
@@ -202,8 +263,9 @@ for out in ['SC_ATAC'] + EXPR:
         v = (tg[tg.output_type == out].assign(a=lambda x: x.max_abs)
              .pivot_table(index='variant_key', columns='cell', values='a'))
     v = v.reindex(columns=BRAIN).dropna()
+    v = v[v.index.isin(want.index)]
     if v.empty:
-        print(f'\n{out}: no scored target genes'); continue
+        print(f'\n{out}: no scored target genes with a brain cell'); continue
     exp_cell = want.reindex(v.index)
     ranks = v.rank(axis=1, ascending=False)
     obs_rank = np.array([ranks.loc[i, c] for i, c in exp_cell.items()])
@@ -231,12 +293,56 @@ for out in ['SC_ATAC'] + EXPR:
           f'(background with the same cell mix: {null_top.mean():.2f}, '
           f'permutation p={(1 + (null_top >= top).sum()) / (1 + N_PERM):.3g})')
     print(f'  mean rank {obs_rank.mean():.2f} of {len(BRAIN)} (null {bgr.mean():.2f})')
-    show = pd.DataFrame({'rsid': pc.set_index('variant_id').rsid.reindex(v.index),
+    # per expected cell: how often it ranks first here vs how often that cell is first in the background
+    by_cell = pd.DataFrame({'expected': exp_cell.to_numpy(), 'top1': obs_rank == 1}).groupby('expected').top1.agg(['size', 'mean'])
+    by_cell['background_top1'] = [(bgr[:, cols[c]] == 1).mean() for c in by_cell.index]
+    print('  by expected cell (n, fraction ranked first, background rate for that cell):')
+    print(by_cell.round(2).rename(columns={'size': 'n', 'mean': 'top1'}).to_string())
+    show = pd.DataFrame({'rsid': meta.rsid.reindex(v.index), 'disease': meta.disease.reindex(v.index),
                          'expected': exp_cell, 'rank': obs_rank,
                          'top_cell': v.idxmax(axis=1)}).sort_values('rank')
     print(show.to_string(index=False))
 
+# ---------- S3b: is "right cell first" just "gene expressed in that cell"? -----------
+# An expression score is the predicted change of gene X in cell C, so a gene that is
+# mostly expressed in microglia will move most in microglia for *any* nearby variant.
+# Matched null: background variants in the same window that have the same target gene
+# scored. If they rank the expected cell first as often as the positive controls do, the
+# cell call is a property of the gene, not of the variant.
+print('\n' + '=' * 110)
+print('S3b. Same-gene control: expected cell ranked first for the SAME target gene under background variants')
+print('=' * 110)
+rng = np.random.default_rng(1)
+for out in EXPR:
+    v = (tg[tg.output_type == out].pivot_table(index='variant_key', columns='cell', values='max_abs')
+           .reindex(columns=BRAIN).dropna())
+    v = v[v.index.isin(want.index)]
+    if v.empty:
+        continue
+    rows = []
+    for vid in v.index:
+        gname, c = meta.loc[vid, 'target_gene'], want[vid]
+        b = bg[(bg.output_type == out) & (bg.gene_name == gname) & bg.cell.isin(BRAIN)]
+        if b.empty:
+            rows.append(dict(variant_id=vid, rsid=meta.loc[vid, 'rsid'], gene=gname, expected=c,
+                             top1=bool(v.loc[vid].idxmax() == c), n_bg=0, bg_top1=np.nan)); continue
+        bm = (b.assign(a=b.raw_score.abs()).groupby(['variant_key', 'cell']).a.max().unstack('cell')
+                .reindex(columns=BRAIN).dropna())
+        rows.append(dict(variant_id=vid, rsid=meta.loc[vid, 'rsid'], gene=gname, expected=c,
+                         top1=bool(v.loc[vid].idxmax() == c), n_bg=len(bm),
+                         bg_top1=float((bm.idxmax(axis=1) == c).mean())))
+    r = pd.DataFrame(rows)
+    have = r.dropna(subset=['bg_top1'])
+    obs = int(have.top1.sum())
+    sim = (rng.random((N_PERM, len(have))) < have.bg_top1.to_numpy()).sum(axis=1)
+    print(f'\n{out}: {len(have)} positive controls with a same-gene background (median {int(have.n_bg.median())} variants each)')
+    print(f'  expected cell first: {obs}/{len(have)} = {obs / len(have):.2f}; same-gene background rate '
+          f'{have.bg_top1.mean():.2f} (expected {sim.mean():.1f} hits, p={(1 + (sim >= obs).sum()) / (1 + N_PERM):.3g})')
+    print(r.round(2).to_string(index=False))
+
 (ROOT / 'results').mkdir(exist_ok=True)
 s1.round(4).to_csv(ROOT / 'results' / f'poscon_effect_size{args.tag}.csv', index=False)
+s1_bm.round(4).to_csv(ROOT / 'results' / f'poscon_effect_size_brainmax{args.tag}.csv', index=False)
 tg_exp.round(4).to_csv(ROOT / 'results' / f'poscon_target_gene{args.tag}.csv', index=False)
-print(f'\nwrote results/poscon_effect_size{args.tag}.csv, results/poscon_target_gene{args.tag}.csv')
+print(f'\nwrote results/poscon_effect_size{args.tag}.csv, results/poscon_effect_size_brainmax{args.tag}.csv, '
+      f'results/poscon_target_gene{args.tag}.csv')

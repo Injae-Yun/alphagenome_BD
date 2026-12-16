@@ -6,13 +6,22 @@ Output: data/positive_controls.csv
 
 Coordinates and alleles come from Ensembl, never from the literature table, which lists
 only rsIDs. Many of these loci are multi-allelic in dbSNP while the paper studied one
-substitution, so `alt` is chosen using the reported risk allele.
+substitution, so `alt` is chosen using the reported effect allele (or the risk allele for
+rows without a usable direction).
 
-Sign convention: every score downstream is alt-vs-ref. `expected_sign` is what the
-target gene's score should be if the model reproduces the published mechanism:
-  alt == risk allele  and risk allele raises the target ->  +1
-  alt == risk allele  and risk allele lowers the target ->  -1
-  risk allele == hg38 reference  -> alt is the non-risk allele, so the sign flips.
+Sign convention: every score downstream is alt-vs-ref, so the table is keyed on the
+allele whose effect the paper actually measured (`effect_allele`), not on the risk allele.
+A benchmark asks whether the model gets allele -> molecular effect right; which allele
+carries disease risk is provenance, and several papers never state it. `expected_sign` is
+what the readout's score should be if the model reproduces the published mechanism:
+  alt == effect allele, effect allele raises the readout ->  +1
+  alt == effect allele, effect allele lowers the readout ->  -1
+  effect allele == hg38 reference -> alt is the other allele, so the sign flips.
+
+`direction_readout` says what the direction was measured on, which decides the test a row
+can enter: `gene_expression` rows test the model's expression outputs, `element_activity`
+rows (reporter or accessibility only, often in a non-neural line) test accessibility, and
+`none` rows carry no usable direction and are used only for effect size and cell type.
 """
 import sys
 from pathlib import Path
@@ -38,6 +47,13 @@ CELL_MAP = {
 
 lit = pd.read_csv(ROOT / 'data' / 'positive_controls_literature.csv')
 lit['rsid'] = lit.rsid.str.strip().str.lower()
+for c in ['effect_allele', 'effect', 'direction_readout', 'risk_allele', 'expected_cell', 'confidence']:
+    lit[c] = lit[c].astype('string').str.strip()
+lit['effect'] = lit.effect.str.lower().fillna('none')
+lit['direction_readout'] = lit.direction_readout.str.lower().fillna('none')
+bad_rows = lit[(lit.effect.ne('none')) != (lit.direction_readout.ne('none'))]
+if len(bad_rows):
+    sys.exit(f'effect and direction_readout must both be set or both be none: {bad_rows.rsid.tolist()}')
 print(f'{len(lit)} curated variants ({lit.disease.value_counts().to_dict()})')
 
 coord = rsid_coordinates(lit.rsid).rename(columns={'note': 'ensembl_note'})
@@ -48,43 +64,55 @@ if bad.any():
     print(d.loc[bad, ['rsid', 'target_gene', 'ensembl_note']].to_string(index=False))
 d = d[~bad].copy()
 
-# --- pick alt from the risk allele -------------------------------------------------
-d['risk_allele'] = d.risk_allele.str.strip().str.upper()
+# --- pick alt from the effect allele ---------------------------------------------
+# The effect allele is the allele whose molecular effect the paper measured. When no
+# direction is usable (effect == none) the row still needs one alt to score, and the
+# risk allele is the natural choice; failing that, the first alternate allele.
+d['effect_allele'] = d.effect_allele.str.upper()
+d['risk_allele'] = d.risk_allele.str.upper()
 alt_opts = d.alt_options.str.split(',')
-risk_is_ref = d.risk_allele == d.ref
-risk_is_alt = [r in o for r, o in zip(d.risk_allele, alt_opts)]
-unusable = ~risk_is_ref & ~pd.Series(risk_is_alt, index=d.index)
+pick = d.effect_allele.where(d.effect_allele.notna(), d.risk_allele)
+pick = pick.where(pick.notna(), [o[0] for o in alt_opts])
+pick_is_ref = pick == d.ref
+pick_is_alt = pd.Series([a in o for a, o in zip(pick, alt_opts)], index=d.index)
+unusable = ~pick_is_ref & ~pick_is_alt
 if unusable.any():
-    print('\ndropped (risk allele not among Ensembl alleles):')
-    print(d.loc[unusable, ['rsid', 'risk_allele', 'allele_string']].to_string(index=False))
-d = d[~unusable].copy()
-risk_is_ref = d.risk_allele == d.ref
-# when the risk allele is the reference, score the first listed alternate instead
-d['alt'] = np.where(risk_is_ref, [o[0] for o in d.alt_options.str.split(',')], d.risk_allele)
-d['alt_is_risk'] = ~risk_is_ref
+    print('\ndropped (effect/risk allele not among Ensembl alleles):')
+    print(d.loc[unusable, ['rsid', 'effect_allele', 'risk_allele', 'allele_string']].to_string(index=False))
+d, pick, pick_is_ref = d[~unusable].copy(), pick[~unusable], pick_is_ref[~unusable]
+# when the picked allele is the reference, score the first listed alternate instead
+d['alt'] = np.where(pick_is_ref, [o[0] for o in d.alt_options.str.split(',')], pick)
+d['alt_is_effect'] = ~pick_is_ref & d.effect_allele.notna()
+d['alt_is_risk'] = d.alt == d.risk_allele
 
-eff = d.risk_allele_effect.str.strip().str.lower()
-sign = eff.map({'increase': 1, 'decrease': -1}).astype('Int64')
-d['expected_sign'] = np.where(d.alt_is_risk, sign, -sign)
-d.loc[eff.eq('unknown') | sign.isna(), 'expected_sign'] = pd.NA
+sign = d.effect.map({'increase': 1, 'decrease': -1}).astype('Int64')
+d['expected_sign'] = np.where(d.alt_is_effect, sign, -sign)
+d.loc[sign.isna(), 'expected_sign'] = pd.NA
+d.loc[d.direction_readout.eq('none'), 'expected_sign'] = pd.NA
 
-d['expected_condition'] = d.expected_cell.str.strip().str.lower().map(CELL_MAP)
-if d.expected_condition.isna().any():
-    print('\nno AG2 condition for:', d.loc[d.expected_condition.isna(), 'expected_cell'].unique().tolist())
+# expected cell: a brain cell type we score, or `non_brain` when the effect was shown
+# in a cell line the panel does not contain (the row then skips the cell-type test)
+cell = d.expected_cell.str.lower()
+d['expected_condition'] = cell.map(CELL_MAP)
+unknown = d.expected_condition.isna() & cell.ne('non_brain')
+if unknown.any():
+    sys.exit(f'unknown expected_cell: {d.loc[unknown, "expected_cell"].unique().tolist()}')
 
 d['variant_id'] = d.chrom.str.replace('chr', '') + '_' + d.pos.astype(str) + '_' + d.ref + '_' + d.alt
 d['study_locus_id'] = 'poscon_' + d.rsid          # run_ag2_queue groups jobs by this
 d['pip'] = 1.0                                    # placeholder; these are not fine-mapped sets
 
-cols = ['variant_id', 'rsid', 'chrom', 'pos', 'ref', 'alt', 'alt_is_risk', 'risk_allele',
-        'allele_string', 'maf', 'consequence', 'ensembl_note', 'disease', 'target_gene', 'expected_sign',
-        'expected_cell', 'expected_condition', 'evidence_type', 'citation', 'confidence',
-        'study_locus_id', 'pip']
+cols = ['variant_id', 'rsid', 'chrom', 'pos', 'ref', 'alt', 'effect_allele', 'effect', 'alt_is_effect',
+        'risk_allele', 'alt_is_risk', 'allele_string', 'maf', 'consequence', 'ensembl_note', 'disease',
+        'target_gene', 'expected_sign', 'direction_readout', 'expected_cell', 'expected_condition',
+        'evidence_type', 'citation', 'confidence', 'study_locus_id', 'pip']
 out = d[[c for c in cols if c in d.columns]]
 path = ROOT / 'data' / 'positive_controls.csv'
 out.to_csv(path, index=False)
 print(f'\nwrote {path} ({len(out)} variants)')
-print(out[['rsid', 'chrom', 'pos', 'ref', 'alt', 'alt_is_risk', 'target_gene',
-           'expected_sign', 'expected_condition', 'confidence']].to_string(index=False))
+print(out[['rsid', 'disease', 'chrom', 'pos', 'ref', 'alt', 'effect_allele', 'alt_is_effect', 'target_gene',
+           'expected_sign', 'direction_readout', 'expected_condition', 'confidence']].to_string(index=False))
+print('\nby direction readout:', out.direction_readout.value_counts().to_dict(),
+      '| by confidence:', out.confidence.value_counts().to_dict())
 print('\ncoding consequences (should be none):',
       out.consequence[out.consequence.str.contains('missense|stop|frameshift|synonymous', na=False)].tolist())

@@ -21,7 +21,7 @@
 - **정정한 방법** (`src/agbd/evaluate.py`):
   1. **top-1 (주 지표)**: 변이가 2~10개인 credible set에서, 점수 1위 변이가 최대 PIP 변이와 일치하는 비율. Sweeney & Kang 2025의 지표와 같아 비교할 수 있다 (AlphaGenome 0.715, 혈액 eQTL 기준).
   2. **AUROC (보조 지표)**: mid-rank로 바꿔 무작위 기대값이 모든 locus에서 0.5가 되게 했다.
-  3. 두 지표 모두 **locus 내 순열 null(1,000회)**로 p값을 계산한다. 무작위 점수가 null에 놓이는 것을 확인했다.
+  3. 두 지표 모두 **locus 내 순열 null(1,000회)** 로 p값을 계산한다. 무작위 점수가 null에 놓이는 것을 확인했다.
 
 ## 결과 (전체 결과는 `results/atlas_baseline_metrics.csv`, 아래는 비코딩 변이)
 

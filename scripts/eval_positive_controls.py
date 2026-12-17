@@ -71,9 +71,15 @@ print('  by disease:', pc.disease.value_counts().to_dict(),
       '| by grade:', pc.direction_grade.value_counts().sort_index().to_dict(),
       '| with a brain cell:', int(pc.expected_condition.notna().sum()))
 
-# background = every other cached variant with all conditions present
+# background = every other cached AD/PD variant with all conditions present
+# (exclude non-AD/PD genome-wide SingleBrain `cell_dominant_eqtl` variants if present in shared cache)
+non_adpd = set()
+t3_path = ROOT / 'data' / 'tier3_ag2_variants.csv'
+if t3_path.exists():
+    t3_v = pd.read_csv(t3_path)
+    non_adpd = set(t3_v.loc[t3_v.panel == 'cell_dominant_eqtl', 'variant_id'])
 full = raw.groupby('variant_key').cell.nunique()
-bg_ids = set(full[full >= len(BRAIN) + 1].index) - set(pc.variant_id)
+bg_ids = set(full[full >= len(BRAIN) + 1].index) - set(pc.variant_id) - non_adpd
 bg = raw[raw.variant_key.isin(bg_ids)]
 print(f'background: {len(bg_ids)} variants with all conditions\n')
 pd.set_option('display.width', 250)
@@ -124,12 +130,14 @@ for out in ['SC_ATAC'] + EXPR:
     print(f'\n{out}:')
     if len(g):
         w = wilcoxon(g.pctile - 0.5, alternative='greater') if len(g) >= 6 else None
-        print(f'  in the published cell (n={len(g)}): median percentile {g.pctile.median():.2f}, '
-              f'above the background 90th percentile {np.mean(g.pctile > 0.9):.2f}'
-              + (f', Wilcoxon p={w.pvalue:.3g}' if w else ''))
+        h = s1[(s1.cell == 'hepatocyte') & (s1.output_type == out) & s1.variant_id.isin(g.variant_id)]
+        print(f'  in the published cell (n={len(g)}): AUROC(=mean pctile)={g.pctile.mean():.3f}, '
+              f'median pctile={g.pctile.median():.2f}, >90th={np.mean(g.pctile > 0.9):.2f}'
+              + (f', Wilcoxon p={w.pvalue:.3g}' if w else '')
+              + (f' | hepatocyte AUROC={h.pctile.mean():.3f}, median={h.pctile.median():.2f}' if len(h) else ''))
     w = wilcoxon(b.pctile_brainmax - 0.5, alternative='greater') if len(b) >= 6 else None
-    print(f'  brain max (n={len(b)}): median percentile {b.pctile_brainmax.median():.2f}, '
-          f'above 0.9 {np.mean(b.pctile_brainmax > 0.9):.2f}'
+    print(f'  brain max (n={len(b)}): AUROC(=mean pctile)={b.pctile_brainmax.mean():.3f}, '
+          f'median pctile={b.pctile_brainmax.median():.2f}, >90th={np.mean(b.pctile_brainmax > 0.9):.2f}'
           + (f', Wilcoxon p={w.pvalue:.3g}' if w else ''))
     tab = b.merge(g[['variant_id', 'pctile']], on='variant_id', how='left')
     print(tab.sort_values('pctile_brainmax', ascending=False)
@@ -155,8 +163,8 @@ if 'poscon' in atlas:
     pct = pd.DataFrame({c: [(a_bg[c].dropna() < v).mean() if pd.notna(v) else np.nan
                             for v in a_pc[c]] for c in have}, index=a_pc.rsid)
     print(pct.round(3).to_string())
-    print('median percentile per score:')
-    print(pct.median().round(3).to_string())
+    print('AUROC (=mean percentile) and median percentile per score:')
+    print(pd.DataFrame({'auroc_mean_pctile': pct.mean(), 'median_pctile': pct.median()}).round(3).to_string())
     print(f'  ({int(a_pc[have[0]].isna().sum())} variants without Atlas scores)' if have else '')
 else:
     print('\n(AG1/Atlas skipped: run atlas_scores.py data/positive_controls.csv '
@@ -272,16 +280,27 @@ for out, g in tg_exp.groupby('output_type'):
         _fmt_binom(f'Combined A+B+C ({readout}, tested on {"scATAC" if readout == "element_activity" else out})',
                    k.sign_ok)
 
-    # liver control for Grade A+B expression rows: check both raw sign and effect attenuation
+    # liver control for Grade A+B expression rows: check paired McNemar sign and paired Wilcoxon amplitude
     liv = tg[(tg.cell == 'hepatocyte') & (tg.output_type == out)
              & (tg.direction_readout == 'gene_expression') & tg.direction_grade.isin(['A', 'B'])].copy()
     liv = liv.dropna(subset=['expected_sign'])
     if len(liv):
-        ok = int((np.sign(liv.signed) == liv.expected_sign).sum())
-        med_brain = ab_expr.signed.abs().median() if len(ab_expr) else np.nan
-        med_liv = liv.signed.abs().median()
-        print(f'  (liver control, Grade A+B expression rows: {ok}/{len(liv)} raw sign match; '
-              f'median |signed| test_cell={med_brain:.4f} vs hepatocyte={med_liv:.4f})')
+        pair = ab_expr[['variant_key', 'signed', 'sign_ok']].merge(
+            liv[['variant_key', 'signed', 'expected_sign']].rename(columns={'signed': 'liv_signed'}),
+            on='variant_key',
+        )
+        pair['liv_ok'] = np.sign(pair.liv_signed) == pair.expected_sign
+        ok = int(pair.liv_ok.sum())
+        b_only = int((pair.sign_ok.astype(bool) & ~pair.liv_ok.astype(bool)).sum())
+        l_only = int((~pair.sign_ok.astype(bool) & pair.liv_ok.astype(bool)).sum())
+        mc_p = binomtest(b_only, b_only + l_only, 0.5, alternative='greater').pvalue if (b_only + l_only) else 1.0
+        w_amp = wilcoxon(pair.signed.abs() - pair.liv_signed.abs(), alternative='greater').pvalue if len(pair) >= 5 else np.nan
+        med_brain = pair.signed.abs().median()
+        med_liv = pair.liv_signed.abs().median()
+        print(f'  (liver control, Grade A+B expression rows: {ok}/{len(pair)} raw sign match, '
+              f'paired McNemar p={mc_p:.3g} [brain_only={b_only}, liv_only={l_only}]; '
+              f'median |signed| test_cell={med_brain:.4f} vs hepatocyte={med_liv:.4f}, '
+              f'paired Wilcoxon p={w_amp:.3g})')
 
 # ---------- S3: does the published cell type rank first? ------------------------------
 print('\n' + '=' * 110)

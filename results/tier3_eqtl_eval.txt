@@ -11,30 +11,30 @@ S1. Effect size: percentile of max |score| within the non-eQTL AD/PD background
 ==============================================================================================================
 
 Panel: adpd_gwas_eqtl (n=101 variant-cell pairs, 90 unique variants)
-  AG2 SC_ATAC              in expected cell (n=101): median pctile=0.482, >90th=0.149, Wilcoxon p=0.73
-  AG2 SC_GENE_EXPRESSION   in expected cell (n=101): median pctile=0.627, >90th=0.158, Wilcoxon p=0.00618
-  AG2 RNA_SEQ              in expected cell (n=101): median pctile=0.574, >90th=0.089, Wilcoxon p=0.00975
+  AG2 SC_ATAC              in expected cell (n=101): AUROC(=mean pctile)=0.481, median=0.482, >90th=0.149, Wilcoxon p=0.73 | hepatocyte AUROC=0.496
+  AG2 SC_GENE_EXPRESSION   in expected cell (n=101): AUROC(=mean pctile)=0.577, median=0.627, >90th=0.158, Wilcoxon p=0.00618 | hepatocyte AUROC=0.531
+  AG2 RNA_SEQ              in expected cell (n=101): AUROC(=mean pctile)=0.566, median=0.574, >90th=0.089, Wilcoxon p=0.00975 | hepatocyte AUROC=0.530
 
 Panel: cell_dominant_eqtl (n=60 variant-cell pairs, 60 unique variants)
-  AG2 SC_ATAC              in expected cell (n= 60): median pctile=0.552, >90th=0.217, Wilcoxon p=0.227
-  AG2 SC_GENE_EXPRESSION   in expected cell (n= 60): median pctile=0.430, >90th=0.183, Wilcoxon p=0.679
-  AG2 RNA_SEQ              in expected cell (n= 60): median pctile=0.432, >90th=0.217, Wilcoxon p=0.564
+  AG2 SC_ATAC              in expected cell (n= 60): AUROC(=mean pctile)=0.524, median=0.552, >90th=0.217, Wilcoxon p=0.227 | hepatocyte AUROC=0.435
+  AG2 SC_GENE_EXPRESSION   in expected cell (n= 60): AUROC(=mean pctile)=0.471, median=0.430, >90th=0.183, Wilcoxon p=0.679 | hepatocyte AUROC=0.368
+  AG2 RNA_SEQ              in expected cell (n= 60): AUROC(=mean pctile)=0.485, median=0.432, >90th=0.217, Wilcoxon p=0.564 | hepatocyte AUROC=0.392
 
 S1b. AG1/Atlas on the same variants (background: 3468 non-Tier3 credible-set variants)
   Panel: adpd_gwas_eqtl (n=90 unique variants)
-    AG1 avi_quantile         (n= 90): median pctile=0.513, >90th=0.100, Wilcoxon p=0.146
-    AG1 rna_seq_maxq_all     (n= 90): median pctile=0.664, >90th=0.189, Wilcoxon p=0.00349
-    AG1 cage_maxq_all        (n= 90): median pctile=0.586, >90th=0.167, Wilcoxon p=0.0281
-    AG1 dnase_maxq_all       (n= 90): median pctile=0.485, >90th=0.133, Wilcoxon p=0.216
-    AG1 dnase_maxq_brain     (n= 90): median pctile=0.558, >90th=0.100, Wilcoxon p=0.406
-    AG1 atac_maxq_all        (n= 90): median pctile=0.538, >90th=0.133, Wilcoxon p=0.151
+    AG1 avi_quantile         (n= 90): AUROC(=mean pctile)=0.530, median=0.513, >90th=0.100, Wilcoxon p=0.146
+    AG1 rna_seq_maxq_all     (n= 90): AUROC(=mean pctile)=0.588, median=0.664, >90th=0.189, Wilcoxon p=0.00349
+    AG1 cage_maxq_all        (n= 90): AUROC(=mean pctile)=0.560, median=0.586, >90th=0.167, Wilcoxon p=0.0281
+    AG1 dnase_maxq_all       (n= 90): AUROC(=mean pctile)=0.524, median=0.485, >90th=0.133, Wilcoxon p=0.216
+    AG1 dnase_maxq_brain     (n= 90): AUROC(=mean pctile)=0.508, median=0.558, >90th=0.100, Wilcoxon p=0.406
+    AG1 atac_maxq_all        (n= 90): AUROC(=mean pctile)=0.531, median=0.538, >90th=0.133, Wilcoxon p=0.151
   Panel: cell_dominant_eqtl (n=60 unique variants)
-    AG1 avi_quantile         (n= 60): median pctile=0.585, >90th=0.183, Wilcoxon p=0.0302
-    AG1 rna_seq_maxq_all     (n= 60): median pctile=0.537, >90th=0.183, Wilcoxon p=0.205
-    AG1 cage_maxq_all        (n= 60): median pctile=0.635, >90th=0.167, Wilcoxon p=0.0629
-    AG1 dnase_maxq_all       (n= 60): median pctile=0.640, >90th=0.083, Wilcoxon p=0.148
-    AG1 dnase_maxq_brain     (n= 60): median pctile=0.706, >90th=0.200, Wilcoxon p=0.0121
-    AG1 atac_maxq_all        (n= 60): median pctile=0.506, >90th=0.100, Wilcoxon p=0.413
+    AG1 avi_quantile         (n= 60): AUROC(=mean pctile)=0.571, median=0.585, >90th=0.183, Wilcoxon p=0.0302
+    AG1 rna_seq_maxq_all     (n= 60): AUROC(=mean pctile)=0.534, median=0.537, >90th=0.183, Wilcoxon p=0.205
+    AG1 cage_maxq_all        (n= 60): AUROC(=mean pctile)=0.564, median=0.635, >90th=0.167, Wilcoxon p=0.0629
+    AG1 dnase_maxq_all       (n= 60): AUROC(=mean pctile)=0.552, median=0.640, >90th=0.083, Wilcoxon p=0.148
+    AG1 dnase_maxq_brain     (n= 60): AUROC(=mean pctile)=0.594, median=0.706, >90th=0.200, Wilcoxon p=0.0121
+    AG1 atac_maxq_all        (n= 60): AUROC(=mean pctile)=0.506, median=0.506, >90th=0.100, Wilcoxon p=0.413
 
 ==============================================================================================================
 S2. Target gene rank & Alt-vs-Ref effect direction (SingleBrain eQTL beta sign)
@@ -47,30 +47,33 @@ Note: 8 (variant, ensg) pairs outside AG2 1Mb scored gene mask (excluded from S2
     Gene rank median pctile=0.330 (Wilcoxon p=1); vs TSS distance: better 11/101, worse 81, nearest=target in 20/101
   adpd_gwas_eqtl: ALL expression sign                             :  56/101 (0.554)  p=0.16  | Spearman r=0.094 (p=0.348)
   adpd_gwas_eqtl: local chromatin (SC_ATAC) sign                  :  60/101 (0.594)  p=0.0364
-  adpd_gwas_eqtl: hepatocyte control raw sign                     :  53/101 (0.525)  p=0.345  | median |signed| brain=0.0010 vs liver=0.0009 (1.11x)
+  adpd_gwas_eqtl: hepatocyte control raw sign                     :  53/101 (0.525)  p=0.345  | paired McNemar p=0.38 [brain_only=23, liv_only=20]; median |signed| brain=0.0010 vs liver=0.0009 (1.11x, Wilcoxon p=0.219)
     cell=astrocyte                                                :  14/23  (0.609)  p=0.202
     cell=glut_neuron                                              :   9/24  (0.375)  p=0.924
     cell=microglia                                                :  22/38  (0.579)  p=0.209
     cell=oligodendrocyte                                          :  11/16  (0.688)  p=0.105
-    proximal (TSS <= 25 kb)                                       :  12/28  (0.429)  p=0.828
+    proximal (TSS <= 25 kb)                                       :  12/28  (0.429)  p=0.828  | vs distal Fisher p=0.964; vs liver McNemar p=0.91
     distal   (TSS >  25 kb)                                       :  44/73  (0.603)  p=0.0503
     top-50% |predicted LFC| (>= 0.0010)                           :  29/51  (0.569)  p=0.201
     bottom-50% |predicted LFC|                                    :  27/50  (0.540)  p=0.336
+    Locus-deduplicated ALL (1 per study_locus_id)                 :  31/59  (0.525)  p=0.397
+    Locus-deduplicated local chromatin (SC_ATAC)                  :  35/59  (0.593)  p=0.0963
+    Locus-deduplicated distinct-locus (>25 kb)                    :  25/48  (0.521)  p=0.443
     GWAS fine-mapped PIP >= 0.50 (causal-enriched)                :   7/15  (0.467)  p=0.696
     GWAS fine-mapped PIP >= 0.10                                  :  14/25  (0.560)  p=0.345
     GWAS fine-mapped PIP <  0.10 (LD-tagged)                      :  42/76  (0.553)  p=0.211
-    Distinct locus (>25 kb from other cells top SNP)              :  35/62  (0.565)  p=0.187
+    Distinct locus (>25 kb, all rows)                             :  35/62  (0.565)  p=0.187
 
   [cell_dominant_eqtl] (n=55):
     Gene rank median pctile=0.357 (Wilcoxon p=0.891); vs TSS distance: better 7/55, worse 46, nearest=target in 17/55
   cell_dominant_eqtl: ALL expression sign                         :  35/55  (0.636)  p=0.029  | Spearman r=0.241 (p=0.0762)
   cell_dominant_eqtl: local chromatin (SC_ATAC) sign              :  29/55  (0.527)  p=0.394
-  cell_dominant_eqtl: hepatocyte control raw sign                 :  26/55  (0.473)  p=0.705  | median |signed| brain=0.0013 vs liver=0.0008 (1.74x)
+  cell_dominant_eqtl: hepatocyte control raw sign                 :  26/55  (0.473)  p=0.705  | paired McNemar p=0.061 [brain_only=18, liv_only=9]; median |signed| brain=0.0013 vs liver=0.0008 (1.74x, Wilcoxon p=0.000995)
     cell=astrocyte                                                :   8/11  (0.727)  p=0.113
     cell=glut_neuron                                              :   8/15  (0.533)  p=0.5
     cell=microglia                                                :   9/14  (0.643)  p=0.212
     cell=oligodendrocyte                                          :  10/15  (0.667)  p=0.151
-    proximal (TSS <= 25 kb)                                       :  15/21  (0.714)  p=0.0392
+    proximal (TSS <= 25 kb)                                       :  15/21  (0.714)  p=0.0392  | vs distal Fisher p=0.258; vs liver McNemar p=0.0327
     distal   (TSS >  25 kb)                                       :  20/34  (0.588)  p=0.196
     top-50% |predicted LFC| (>= 0.0013)                           :  20/28  (0.714)  p=0.0178
     bottom-50% |predicted LFC|                                    :  15/27  (0.556)  p=0.351
@@ -81,30 +84,33 @@ Note: 8 (variant, ensg) pairs outside AG2 1Mb scored gene mask (excluded from S2
     Gene rank median pctile=0.460 (Wilcoxon p=0.385); vs TSS distance: better 18/101, worse 71, nearest=target in 20/101
   adpd_gwas_eqtl: ALL expression sign                             :  57/101 (0.564)  p=0.116  | Spearman r=0.048 (p=0.636)
   adpd_gwas_eqtl: local chromatin (SC_ATAC) sign                  :  60/101 (0.594)  p=0.0364
-  adpd_gwas_eqtl: hepatocyte control raw sign                     :  58/101 (0.574)  p=0.0816  | median |signed| brain=0.0004 vs liver=0.0007 (0.56x)
+  adpd_gwas_eqtl: hepatocyte control raw sign                     :  58/101 (0.574)  p=0.0816  | paired McNemar p=0.606 [brain_only=27, liv_only=28]; median |signed| brain=0.0004 vs liver=0.0007 (0.56x, Wilcoxon p=0.931)
     cell=astrocyte                                                :  13/23  (0.565)  p=0.339
     cell=glut_neuron                                              :  11/24  (0.458)  p=0.729
     cell=microglia                                                :  22/38  (0.579)  p=0.209
     cell=oligodendrocyte                                          :  11/16  (0.688)  p=0.105
-    proximal (TSS <= 25 kb)                                       :  16/28  (0.571)  p=0.286
+    proximal (TSS <= 25 kb)                                       :  16/28  (0.571)  p=0.286  | vs distal Fisher p=0.555; vs liver McNemar p=0.91
     distal   (TSS >  25 kb)                                       :  41/73  (0.562)  p=0.175
     top-50% |predicted LFC| (>= 0.0004)                           :  30/51  (0.588)  p=0.131
     bottom-50% |predicted LFC|                                    :  27/50  (0.540)  p=0.336
+    Locus-deduplicated ALL (1 per study_locus_id)                 :  35/59  (0.593)  p=0.0963
+    Locus-deduplicated local chromatin (SC_ATAC)                  :  35/59  (0.593)  p=0.0963
+    Locus-deduplicated distinct-locus (>25 kb)                    :  31/48  (0.646)  p=0.0297
     GWAS fine-mapped PIP >= 0.50 (causal-enriched)                :   8/15  (0.533)  p=0.5
     GWAS fine-mapped PIP >= 0.10                                  :  14/25  (0.560)  p=0.345
     GWAS fine-mapped PIP <  0.10 (LD-tagged)                      :  43/76  (0.566)  p=0.151
-    Distinct locus (>25 kb from other cells top SNP)              :  40/62  (0.645)  p=0.015
+    Distinct locus (>25 kb, all rows)                             :  40/62  (0.645)  p=0.015
 
   [cell_dominant_eqtl] (n=60):
     Gene rank median pctile=0.712 (Wilcoxon p=0.00191); vs TSS distance: better 11/60, worse 39, nearest=target in 19/60
   cell_dominant_eqtl: ALL expression sign                         :  41/60  (0.683)  p=0.00311  | Spearman r=0.254 (p=0.05)
   cell_dominant_eqtl: local chromatin (SC_ATAC) sign              :  33/60  (0.550)  p=0.259
-  cell_dominant_eqtl: hepatocyte control raw sign                 :  32/60  (0.533)  p=0.349  | median |signed| brain=0.0007 vs liver=0.0007 (1.00x)
+  cell_dominant_eqtl: hepatocyte control raw sign                 :  32/60  (0.533)  p=0.349  | paired McNemar p=0.0814 [brain_only=21, liv_only=12]; median |signed| brain=0.0007 vs liver=0.0007 (1.00x, Wilcoxon p=0.474)
     cell=astrocyte                                                :  11/15  (0.733)  p=0.0592
     cell=glut_neuron                                              :  11/15  (0.733)  p=0.0592
     cell=microglia                                                :   9/15  (0.600)  p=0.304
     cell=oligodendrocyte                                          :  10/15  (0.667)  p=0.151
-    proximal (TSS <= 25 kb)                                       :  20/23  (0.870)  p=0.000244
+    proximal (TSS <= 25 kb)                                       :  20/23  (0.870)  p=0.000244  | vs distal Fisher p=0.0133; vs liver McNemar p=0.0112
     distal   (TSS >  25 kb)                                       :  21/37  (0.568)  p=0.256
     top-50% |predicted LFC| (>= 0.0007)                           :  23/30  (0.767)  p=0.00261
     bottom-50% |predicted LFC|                                    :  18/30  (0.600)  p=0.181
@@ -217,5 +223,11 @@ S3. Cell specificity: rank of the SingleBrain cell type among the 5 AG2 brain co
       glut_neuron     :  1/7  (0.143) vs bg 0.185
       microglia       :  4/12 (0.333) vs bg 0.241
       oligodendrocyte :  1/11 (0.091) vs bg 0.249
+
+==============================================================================================================
+S3b. Same-gene control: expected cell ranked first for the SAME target gene under non-eQTL background variants
+==============================================================================================================
+  cell_dominant_eqtl: 2/60 pairs have non-eQTL neighbor variants (median 5 each) -> expected cell first 1/2 (0.500) vs same-gene bg 0.100 (perm p=0.209)
+  adpd_gwas_eqtl (distinct-locus >25 kb): 29/67 pairs have non-eQTL neighbor variants (median 4 each) -> expected cell first 9/29 (0.310) vs same-gene bg 0.267 (perm p=0.353)
 
 wrote results/tier3_eqtl_effect_size.csv, tier3_eqtl_direction.csv, tier3_eqtl_cell_specificity.csv, tier3_eqtl_scored_details.csv

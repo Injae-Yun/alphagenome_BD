@@ -1,121 +1,121 @@
 positive controls: 32 scored, 0 not yet scored
   by disease: {'AD': 22, 'PD': 5, 'PSP': 5} | by readout: {'element_activity': 20, 'gene_expression': 9, 'none': 3} | by grade: {'A': 6, 'B': 4, 'C': 19, 'D': 3} | with a brain cell: 28
-background: 263 variants with all conditions
+background: 337 variants with all conditions
 
 ==============================================================================================================
 S1. Effect size: percentile of max |score| within the background
 ==============================================================================================================
 
 SC_ATAC:
-  in the published cell (n=28): median percentile 0.91, above the background 90th percentile 0.54, Wilcoxon p=0.000146
-  brain max (n=32): median percentile 0.82, above 0.9 0.34, Wilcoxon p=2e-05
+  in the published cell (n=28): AUROC(=mean pctile)=0.781, median pctile=0.91, >90th=0.54, Wilcoxon p=9.38e-05 | hepatocyte AUROC=0.827, median=0.91
+  brain max (n=32): AUROC(=mean pctile)=0.776, median pctile=0.83, >90th=0.34, Wilcoxon p=1.63e-05
        rsid disease target_gene expected_condition  brainmax  pctile_brainmax  pctile_in_cell
-   rs636317      AD      MS4A4E          microglia     3.235            1.000           0.981
-   rs356182      PD        SNCA          da_neuron     1.046            0.989           0.996
- rs10792832      AD      PICALM          microglia     0.731            0.973           0.981
-rs144814361      PD        BAG3          da_neuron     0.659            0.973           0.989
-  rs6581593      PD       LRRK2          microglia     0.607            0.973           0.981
- rs80346216     PSP        MAPT        glut_neuron     0.549            0.973           0.989
-  rs6701713      AD         CR1          microglia     0.503            0.973           0.878
-  rs7922621      AD     TSPAN14          microglia     0.464            0.973           0.916
-   rs667897      AD      MS4A4E          microglia     0.424            0.970           0.966
- rs13025717      AD        BIN1          microglia     0.382            0.970           0.977
-rs111392251     PSP     PLEKHM1        glut_neuron     0.230            0.939           0.928
-  rs6733839      AD        BIN1          microglia     0.156            0.894           0.943
- rs11765305      AD   EPHA1-AS1                NaN     0.144            0.886             NaN
-  rs1532277      AD         CLU        glut_neuron     0.116            0.867           0.650
-   rs356168      PD        SNCA        glut_neuron     0.116            0.867           0.825
-  rs2532404     PSP      KANSL1        glut_neuron     0.096            0.833           0.916
- rs12223593      AD       FNBP4        glut_neuron     0.087            0.806           0.913
-rs117316645      AD       APOC1        glut_neuron     0.081            0.798           0.901
-  rs9271171      AD         C4A          astrocyte     0.059            0.738           0.916
- rs10224310      AD       EPHA1          microglia     0.057            0.730           0.669
- rs76324150     PSP        MAPT        glut_neuron     0.047            0.696           0.844
- rs36026988      AD        RIN3          microglia     0.044            0.684           0.624
- rs11646891      AD      GPRC5B        glut_neuron     0.038            0.646           0.745
- rs76594404     PSP        MAPT        glut_neuron     0.038            0.646           0.810
-   rs449647      AD        APOE                NaN     0.034            0.631             NaN
-  rs1465922      PD      SCARB2          da_neuron     0.030            0.593           0.620
-  rs9331888      AD         CLU        glut_neuron     0.030            0.589           0.232
-  rs9935063      AD       KNOP1          microglia     0.029            0.578           0.236
-  rs3865444      AD        CD33                NaN     0.026            0.536             NaN
-  rs4663105      AD        BIN1                NaN     0.023            0.502             NaN
- rs10838726      AD       CELF1          microglia     0.011            0.247           0.148
- rs10423208      AD       APOC1        glut_neuron     0.002            0.000           0.053
+   rs636317      AD      MS4A4E          microglia     3.235            1.000           0.985
+   rs356182      PD        SNCA          da_neuron     1.046            0.988           0.997
+ rs10792832      AD      PICALM          microglia     0.731            0.976           0.985
+rs144814361      PD        BAG3          da_neuron     0.659            0.976           0.991
+  rs6581593      PD       LRRK2          microglia     0.607            0.976           0.985
+ rs80346216     PSP        MAPT        glut_neuron     0.549            0.976           0.988
+  rs6701713      AD         CR1          microglia     0.503            0.976           0.875
+  rs7922621      AD     TSPAN14          microglia     0.464            0.976           0.917
+   rs667897      AD      MS4A4E          microglia     0.424            0.973           0.967
+ rs13025717      AD        BIN1          microglia     0.382            0.973           0.979
+rs111392251     PSP     PLEKHM1        glut_neuron     0.230            0.938           0.938
+  rs6733839      AD        BIN1          microglia     0.156            0.896           0.944
+ rs11765305      AD   EPHA1-AS1                NaN     0.144            0.890             NaN
+  rs1532277      AD         CLU        glut_neuron     0.116            0.875           0.677
+   rs356168      PD        SNCA        glut_neuron     0.116            0.875           0.831
+  rs2532404     PSP      KANSL1        glut_neuron     0.096            0.843           0.929
+ rs12223593      AD       FNBP4        glut_neuron     0.087            0.822           0.917
+rs117316645      AD       APOC1        glut_neuron     0.081            0.807           0.905
+  rs9271171      AD         C4A          astrocyte     0.059            0.751           0.923
+ rs10224310      AD       EPHA1          microglia     0.057            0.745           0.680
+ rs76324150     PSP        MAPT        glut_neuron     0.047            0.715           0.855
+ rs36026988      AD        RIN3          microglia     0.044            0.700           0.641
+ rs11646891      AD      GPRC5B        glut_neuron     0.038            0.665           0.766
+ rs76594404     PSP        MAPT        glut_neuron     0.038            0.665           0.816
+   rs449647      AD        APOE                NaN     0.034            0.650             NaN
+  rs1465922      PD      SCARB2          da_neuron     0.030            0.620           0.635
+  rs9331888      AD         CLU        glut_neuron     0.030            0.614           0.270
+  rs9935063      AD       KNOP1          microglia     0.029            0.602           0.240
+  rs3865444      AD        CD33                NaN     0.026            0.564             NaN
+  rs4663105      AD        BIN1                NaN     0.023            0.525             NaN
+ rs10838726      AD       CELF1          microglia     0.011            0.282           0.160
+ rs10423208      AD       APOC1        glut_neuron     0.002            0.003           0.068
 
 SC_GENE_EXPRESSION:
-  in the published cell (n=28): median percentile 0.86, above the background 90th percentile 0.43, Wilcoxon p=0.00066
-  brain max (n=32): median percentile 0.79, above 0.9 0.41, Wilcoxon p=0.000407
+  in the published cell (n=28): AUROC(=mean pctile)=0.720, median pctile=0.86, >90th=0.43, Wilcoxon p=0.000904 | hepatocyte AUROC=0.720, median=0.79
+  brain max (n=32): AUROC(=mean pctile)=0.710, median pctile=0.79, >90th=0.41, Wilcoxon p=0.000436
        rsid disease target_gene expected_condition  brainmax  pctile_brainmax  pctile_in_cell
 rs144814361      PD        BAG3          da_neuron     0.799            1.000           1.000
-  rs6581593      PD       LRRK2          microglia     0.442            0.996           0.996
-   rs636317      AD      MS4A4E          microglia     0.259            0.981           0.985
-  rs6733839      AD        BIN1          microglia     0.249            0.977           0.981
-rs117316645      AD       APOC1        glut_neuron     0.156            0.962           0.989
-  rs1532277      AD         CLU        glut_neuron     0.150            0.958           0.943
- rs80346216     PSP        MAPT        glut_neuron     0.132            0.947           0.989
-   rs356182      PD        SNCA          da_neuron     0.112            0.939           0.981
- rs11765305      AD   EPHA1-AS1                NaN     0.121            0.939             NaN
- rs10792832      AD      PICALM          microglia     0.081            0.920           0.951
-  rs9331888      AD         CLU        glut_neuron     0.087            0.920           0.848
- rs12223593      AD       FNBP4        glut_neuron     0.090            0.920           0.943
- rs76324150     PSP        MAPT        glut_neuron     0.086            0.920           0.970
-   rs667897      AD      MS4A4E          microglia     0.053            0.886           0.897
-rs111392251     PSP     PLEKHM1        glut_neuron     0.040            0.837           0.791
- rs10838726      AD       CELF1          microglia     0.037            0.795           0.593
-  rs2532404     PSP      KANSL1        glut_neuron     0.038            0.795           0.289
-  rs9271171      AD         C4A          astrocyte     0.035            0.772           0.084
-  rs7922621      AD     TSPAN14          microglia     0.035            0.760           0.293
- rs76594404     PSP        MAPT        glut_neuron     0.034            0.730           0.924
-  rs1465922      PD      SCARB2          da_neuron     0.033            0.715           0.859
- rs10423208      AD       APOC1        glut_neuron     0.032            0.703           0.650
- rs10224310      AD       EPHA1          microglia     0.029            0.631           0.859
-   rs449647      AD        APOE                NaN     0.025            0.540             NaN
- rs11646891      AD      GPRC5B        glut_neuron     0.023            0.456           0.791
- rs13025717      AD        BIN1          microglia     0.023            0.452           0.772
-  rs3865444      AD        CD33                NaN     0.021            0.422             NaN
-  rs6701713      AD         CR1          microglia     0.020            0.346           0.726
-  rs4663105      AD        BIN1                NaN     0.019            0.312             NaN
-  rs9935063      AD       KNOP1          microglia     0.017            0.194           0.179
-   rs356168      PD        SNCA        glut_neuron     0.015            0.103           0.084
- rs36026988      AD        RIN3          microglia     0.011            0.011           0.072
+  rs6581593      PD       LRRK2          microglia     0.442            0.997           0.997
+   rs636317      AD      MS4A4E          microglia     0.259            0.982           0.985
+  rs6733839      AD        BIN1          microglia     0.249            0.979           0.982
+rs117316645      AD       APOC1        glut_neuron     0.156            0.964           0.985
+  rs1532277      AD         CLU        glut_neuron     0.150            0.961           0.941
+ rs80346216     PSP        MAPT        glut_neuron     0.132            0.953           0.985
+   rs356182      PD        SNCA          da_neuron     0.112            0.947           0.976
+ rs11765305      AD   EPHA1-AS1                NaN     0.121            0.947             NaN
+ rs12223593      AD       FNBP4        glut_neuron     0.090            0.932           0.941
+  rs9331888      AD         CLU        glut_neuron     0.087            0.929           0.825
+ rs76324150     PSP        MAPT        glut_neuron     0.086            0.929           0.970
+ rs10792832      AD      PICALM          microglia     0.081            0.926           0.953
+   rs667897      AD      MS4A4E          microglia     0.053            0.896           0.899
+rs111392251     PSP     PLEKHM1        glut_neuron     0.040            0.828           0.754
+  rs2532404     PSP      KANSL1        glut_neuron     0.038            0.792           0.270
+ rs10838726      AD       CELF1          microglia     0.037            0.789           0.564
+  rs9271171      AD         C4A          astrocyte     0.035            0.769           0.086
+  rs7922621      AD     TSPAN14          microglia     0.035            0.760           0.276
+ rs76594404     PSP        MAPT        glut_neuron     0.034            0.730           0.920
+  rs1465922      PD      SCARB2          da_neuron     0.033            0.715           0.852
+ rs10423208      AD       APOC1        glut_neuron     0.032            0.700           0.614
+ rs10224310      AD       EPHA1          microglia     0.029            0.632           0.864
+   rs449647      AD        APOE                NaN     0.025            0.513             NaN
+ rs11646891      AD      GPRC5B        glut_neuron     0.023            0.427           0.751
+ rs13025717      AD        BIN1          microglia     0.023            0.424           0.745
+  rs3865444      AD        CD33                NaN     0.021            0.389             NaN
+  rs6701713      AD         CR1          microglia     0.020            0.320           0.697
+  rs4663105      AD        BIN1                NaN     0.019            0.294             NaN
+  rs9935063      AD       KNOP1          microglia     0.017            0.190           0.172
+   rs356168      PD        SNCA        glut_neuron     0.015            0.095           0.074
+ rs36026988      AD        RIN3          microglia     0.011            0.009           0.071
 
 RNA_SEQ:
-  in the published cell (n=28): median percentile 0.88, above the background 90th percentile 0.43, Wilcoxon p=1.7e-05
-  brain max (n=32): median percentile 0.84, above 0.9 0.41, Wilcoxon p=1e-05
+  in the published cell (n=28): AUROC(=mean pctile)=0.818, median pctile=0.89, >90th=0.43, Wilcoxon p=1.87e-05 | hepatocyte AUROC=0.766, median=0.84
+  brain max (n=32): AUROC(=mean pctile)=0.793, median pctile=0.85, >90th=0.41, Wilcoxon p=1e-05
        rsid disease target_gene expected_condition  brainmax  pctile_brainmax  pctile_in_cell
 rs144814361      PD        BAG3          da_neuron     0.456            1.000           1.000
-  rs6581593      PD       LRRK2          microglia     0.268            0.992           0.992
-   rs636317      AD      MS4A4E          microglia     0.164            0.989           0.989
-  rs6733839      AD        BIN1          microglia     0.144            0.989           0.989
-rs117316645      AD       APOC1        glut_neuron     0.090            0.981           0.992
- rs11765305      AD   EPHA1-AS1                NaN     0.069            0.966             NaN
-  rs1532277      AD         CLU        glut_neuron     0.064            0.958           0.939
- rs10792832      AD      PICALM          microglia     0.048            0.954           0.966
- rs80346216     PSP        MAPT        glut_neuron     0.039            0.947           0.859
- rs12223593      AD       FNBP4        glut_neuron     0.039            0.943           0.977
-   rs356182      PD        SNCA          da_neuron     0.027            0.913           0.966
-  rs9331888      AD         CLU        glut_neuron     0.027            0.913           0.833
-   rs667897      AD      MS4A4E          microglia     0.030            0.913           0.939
-  rs1465922      PD      SCARB2          da_neuron     0.016            0.867           0.954
- rs76324150     PSP        MAPT        glut_neuron     0.012            0.837           0.795
- rs76594404     PSP        MAPT        glut_neuron     0.012            0.837           0.913
-  rs6701713      AD         CR1          microglia     0.011            0.837           0.437
-   rs449647      AD        APOE                NaN     0.010            0.833             NaN
- rs13025717      AD        BIN1          microglia     0.010            0.833           0.875
-rs111392251     PSP     PLEKHM1        glut_neuron     0.008            0.810           0.894
- rs11646891      AD      GPRC5B        glut_neuron     0.007            0.798           0.882
-  rs9935063      AD       KNOP1          microglia     0.007            0.798           0.681
- rs10838726      AD       CELF1          microglia     0.007            0.779           0.749
-  rs2532404     PSP      KANSL1        glut_neuron     0.006            0.760           0.821
-  rs7922621      AD     TSPAN14          microglia     0.006            0.741           0.833
- rs10423208      AD       APOC1        glut_neuron     0.006            0.738           0.878
- rs10224310      AD       EPHA1          microglia     0.005            0.654           0.806
-   rs356168      PD        SNCA        glut_neuron     0.005            0.612           0.110
-  rs9271171      AD         C4A          astrocyte     0.004            0.430           0.388
-  rs3865444      AD        CD33                NaN     0.003            0.342             NaN
- rs36026988      AD        RIN3          microglia     0.003            0.209           0.460
-  rs4663105      AD        BIN1                NaN     0.002            0.061             NaN
+  rs6581593      PD       LRRK2          microglia     0.268            0.994           0.994
+   rs636317      AD      MS4A4E          microglia     0.164            0.988           0.988
+  rs6733839      AD        BIN1          microglia     0.144            0.988           0.988
+rs117316645      AD       APOC1        glut_neuron     0.090            0.979           0.988
+ rs11765305      AD   EPHA1-AS1                NaN     0.069            0.967             NaN
+  rs1532277      AD         CLU        glut_neuron     0.064            0.961           0.947
+ rs10792832      AD      PICALM          microglia     0.048            0.955           0.967
+ rs80346216     PSP        MAPT        glut_neuron     0.039            0.950           0.861
+ rs12223593      AD       FNBP4        glut_neuron     0.039            0.947           0.976
+   rs356182      PD        SNCA          da_neuron     0.027            0.923           0.967
+  rs9331888      AD         CLU        glut_neuron     0.027            0.923           0.837
+   rs667897      AD      MS4A4E          microglia     0.030            0.923           0.947
+  rs1465922      PD      SCARB2          da_neuron     0.016            0.878           0.953
+ rs76324150     PSP        MAPT        glut_neuron     0.012            0.852           0.801
+ rs76594404     PSP        MAPT        glut_neuron     0.012            0.852           0.923
+  rs6701713      AD         CR1          microglia     0.011            0.852           0.418
+   rs449647      AD        APOE                NaN     0.010            0.849             NaN
+ rs13025717      AD        BIN1          microglia     0.010            0.849           0.893
+rs111392251     PSP     PLEKHM1        glut_neuron     0.008            0.822           0.896
+ rs11646891      AD      GPRC5B        glut_neuron     0.007            0.810           0.881
+  rs9935063      AD       KNOP1          microglia     0.007            0.810           0.677
+ rs10838726      AD       CELF1          microglia     0.007            0.786           0.751
+  rs2532404     PSP      KANSL1        glut_neuron     0.006            0.769           0.822
+  rs7922621      AD     TSPAN14          microglia     0.006            0.748           0.843
+ rs10423208      AD       APOC1        glut_neuron     0.006            0.745           0.878
+ rs10224310      AD       EPHA1          microglia     0.005            0.653           0.810
+   rs356168      PD        SNCA        glut_neuron     0.005            0.608           0.101
+  rs9271171      AD         C4A          astrocyte     0.004            0.424           0.356
+  rs3865444      AD        CD33                NaN     0.003            0.332             NaN
+ rs36026988      AD        RIN3          microglia     0.003            0.202           0.445
+  rs4663105      AD        BIN1                NaN     0.002            0.053             NaN
 
 --------------------------------------------------------------------------------------------------------------
 S1b. AG1/Atlas on the same variants (background: 3595 AD/PD credible-set variants)
@@ -154,13 +154,14 @@ rs76594404          0.849             0.916          0.888           0.568      
 rs76324150          0.941             0.930          0.764           0.502             0.510          0.568
 rs80346216          0.947             0.963          0.988           0.992             0.997          0.994
 rs2532404           0.993             0.456          0.818           0.257             0.537          0.226
-median percentile per score:
-avi_quantile        0.885
-rna_seq_maxq_all    0.934
-cage_maxq_all       0.938
-dnase_maxq_all      0.889
-dnase_maxq_brain    0.833
-atac_maxq_all       0.912
+AUROC (=mean percentile) and median percentile per score:
+                  auroc_mean_pctile  median_pctile
+avi_quantile                  0.762          0.885
+rna_seq_maxq_all              0.811          0.934
+cage_maxq_all                 0.889          0.938
+dnase_maxq_all                0.793          0.889
+dnase_maxq_brain              0.765          0.833
+atac_maxq_all                 0.823          0.912
   (0 variants without Atlas scores)
 
 WARNING: target gene not among the scored genes for 1 variant(s): [{'rsid': 'rs9271171', 'target_gene': 'C4A'}] - the gene is outside the window or under another symbol, so these are excluded from S2/S3 rather than counted as failures
@@ -213,7 +214,7 @@ rs111392251     PSP     PLEKHM1     glut_neuron  0.0008      -0.0650  element_ac
   Secondary Grade C clean (excl. |log2FC|<0.25, tested on scATAC): 8/13 (0.62) match, p=0.291
   Combined A+B+C (element_activity, tested on scATAC): 12/19 (0.63) match, p=0.18
   Combined A+B+C (gene_expression, tested on RNA_SEQ): 7/9 (0.78) match, p=0.0898
-  (liver control, Grade A+B expression rows: 6/9 raw sign match; median |signed| test_cell=0.0118 vs hepatocyte=0.0028)
+  (liver control, Grade A+B expression rows: 6/9 raw sign match, paired McNemar p=0.5 [brain_only=3, liv_only=2]; median |signed| test_cell=0.0118 vs hepatocyte=0.0028, paired Wilcoxon p=0.0371)
 
 SC_GENE_EXPRESSION in the test cell (n=31):
        rsid disease target_gene            cell  signed  atac_signed direction_readout direction_grade           direction_flag  expected_sign  sign_ok  rank  n_genes  gene_pctile  dist_rank  tss_distance
@@ -259,20 +260,20 @@ rs117316645      AD       APOC1     glut_neuron  0.0040      -0.0379  element_ac
   Secondary Grade C clean (excl. |log2FC|<0.25, tested on scATAC): 8/13 (0.62) match, p=0.291
   Combined A+B+C (element_activity, tested on scATAC): 12/19 (0.63) match, p=0.18
   Combined A+B+C (gene_expression, tested on SC_GENE_EXPRESSION): 7/9 (0.78) match, p=0.0898
-  (liver control, Grade A+B expression rows: 6/9 raw sign match; median |signed| test_cell=0.0234 vs hepatocyte=0.0051)
+  (liver control, Grade A+B expression rows: 6/9 raw sign match, paired McNemar p=0.5 [brain_only=2, liv_only=1]; median |signed| test_cell=0.0234 vs hepatocyte=0.0051, paired Wilcoxon p=0.0273)
 
 ==============================================================================================================
 S3. Cell specificity: rank of the expected cell among the five brain conditions
 ==============================================================================================================
 
-SC_ATAC: n=28 variants, expected cell ranked first in 0.14 (background with the same cell mix: 0.21, permutation p=0.884)
+SC_ATAC: n=28 variants, expected cell ranked first in 0.14 (background with the same cell mix: 0.21, permutation p=0.873)
   mean rank 3.07 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
               n  top1  background_top1
 expected                              
 astrocyte     1  0.00             0.14
-da_neuron     3  0.33             0.37
-glut_neuron  12  0.00             0.18
+da_neuron     3  0.33             0.35
+glut_neuron  12  0.00             0.19
 microglia    12  0.25             0.21
        rsid disease    expected  rank        top_cell
  rs10792832      AD   microglia   1.0       microglia
@@ -304,15 +305,15 @@ rs117316645      AD glut_neuron   4.0 oligodendrocyte
   rs1532277      AD glut_neuron   5.0       microglia
   rs9331888      AD glut_neuron   5.0       da_neuron
 
-SC_ATAC_OBS: n=28 variants, expected cell ranked first in 0.18 (background with the same cell mix: 0.21, permutation p=0.744)
+SC_ATAC_OBS: n=28 variants, expected cell ranked first in 0.18 (background with the same cell mix: 0.22, permutation p=0.755)
   mean rank 2.93 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
               n  top1  background_top1
 expected                              
 astrocyte     1  0.00             0.14
-da_neuron     3  0.33             0.38
-glut_neuron  12  0.08             0.19
-microglia    12  0.25             0.19
+da_neuron     3  0.33             0.36
+glut_neuron  12  0.08             0.20
+microglia    12  0.25             0.20
        rsid disease    expected  rank        top_cell
  rs10792832      AD   microglia   1.0       microglia
   rs6581593      PD   microglia   1.0       microglia
@@ -343,13 +344,13 @@ rs117316645      AD glut_neuron   4.0 oligodendrocyte
  rs10838726      AD   microglia   5.0       astrocyte
   rs1532277      AD glut_neuron   5.0       da_neuron
 
-SC_GENE_EXPRESSION: n=27 variants, expected cell ranked first in 0.44 (background with the same cell mix: 0.20, permutation p=0.0035)
+SC_GENE_EXPRESSION: n=27 variants, expected cell ranked first in 0.44 (background with the same cell mix: 0.21, permutation p=0.005)
   mean rank 2.41 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
               n  top1  background_top1
 expected                              
-da_neuron     3  1.00             0.21
-glut_neuron  12  0.08             0.22
+da_neuron     3  1.00             0.20
+glut_neuron  12  0.08             0.23
 microglia    12  0.67             0.18
        rsid disease    expected  rank        top_cell
 rs144814361      PD   da_neuron   1.0       da_neuron
@@ -380,14 +381,14 @@ rs117316645      AD glut_neuron   4.0 oligodendrocyte
    rs356168      PD glut_neuron   5.0       astrocyte
   rs9331888      AD glut_neuron   5.0       da_neuron
 
-RNA_SEQ: n=27 variants, expected cell ranked first in 0.41 (background with the same cell mix: 0.21, permutation p=0.0185)
+RNA_SEQ: n=27 variants, expected cell ranked first in 0.41 (background with the same cell mix: 0.21, permutation p=0.0115)
   mean rank 2.81 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
               n  top1  background_top1
 expected                              
-da_neuron     3  0.67             0.13
-glut_neuron  12  0.17             0.18
-microglia    12  0.58             0.25
+da_neuron     3  0.67             0.12
+glut_neuron  12  0.17             0.16
+microglia    12  0.58             0.28
        rsid disease    expected  rank        top_cell
 rs144814361      PD   da_neuron   1.0       da_neuron
  rs10792832      AD   microglia   1.0       microglia
@@ -417,14 +418,14 @@ rs117316645      AD glut_neuron   5.0 oligodendrocyte
  rs10423208      AD glut_neuron   5.0       microglia
   rs9331888      AD glut_neuron   5.0       astrocyte
 
-SC_GENE_EXPRESSION_OBS: n=27 variants, expected cell ranked first in 0.48 (background with the same cell mix: 0.21, permutation p=0.0015)
+SC_GENE_EXPRESSION_OBS: n=27 variants, expected cell ranked first in 0.48 (background with the same cell mix: 0.21, permutation p=0.002)
   mean rank 2.26 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
               n  top1  background_top1
 expected                              
-da_neuron     3  1.00             0.21
+da_neuron     3  1.00             0.20
 glut_neuron  12  0.08             0.21
-microglia    12  0.75             0.21
+microglia    12  0.75             0.22
        rsid disease    expected  rank        top_cell
 rs144814361      PD   da_neuron   1.0       da_neuron
  rs10838726      AD   microglia   1.0       microglia
@@ -458,25 +459,25 @@ rs117316645      AD glut_neuron   5.0 oligodendrocyte
 S3b. Same-gene control: expected cell ranked first for the SAME target gene under background variants
 ==============================================================================================================
 
-SC_GENE_EXPRESSION: 17 positive controls with a same-gene background (median 5 variants each)
-  expected cell first: 7/17 = 0.41; same-gene background rate 0.13 (expected 2.2 hits, p=0.0005)
+SC_GENE_EXPRESSION: 25 positive controls with a same-gene background (median 5 variants each)
+  expected cell first: 11/25 = 0.44; same-gene background rate 0.17 (expected 4.3 hits, p=0.0005)
       variant_id        rsid    gene    expected  top1  n_bg  bg_top1
 10_119651405_C_T rs144814361    BAG3   da_neuron  True     3     0.00
  10_80491788_C_A   rs7922621 TSPAN14   microglia False     0      NaN
- 11_47546792_C_G  rs10838726   CELF1   microglia  True     0      NaN
- 11_47767530_T_G  rs12223593   FNBP4 glut_neuron False     0      NaN
- 11_60169506_A_G    rs667897  MS4A4E   microglia  True     0      NaN
- 11_60251677_C_T    rs636317  MS4A4E   microglia  True     0      NaN
+ 11_47546792_C_G  rs10838726   CELF1   microglia  True     4     0.25
+ 11_47767530_T_G  rs12223593   FNBP4 glut_neuron False     4     0.00
+ 11_60169506_A_G    rs667897  MS4A4E   microglia  True     1     1.00
+ 11_60251677_C_T    rs636317  MS4A4E   microglia  True     1     1.00
  11_86156833_A_G  rs10792832  PICALM   microglia  True    11     0.09
- 12_40208963_C_T   rs6581593   LRRK2   microglia  True     2     0.00
- 14_92472038_T_C  rs36026988    RIN3   microglia  True     0      NaN
- 16_19699380_A_G   rs9935063   KNOP1   microglia False     0      NaN
- 16_19700029_C_T  rs11646891  GPRC5B glut_neuron False     0      NaN
- 17_45491562_T_A rs111392251 PLEKHM1 glut_neuron False     0      NaN
- 17_45894091_G_C  rs76594404    MAPT glut_neuron  True     5     0.20
- 17_45895867_C_T  rs76324150    MAPT glut_neuron False     5     0.20
- 17_45897110_G_T  rs80346216    MAPT glut_neuron False     5     0.20
- 17_46225515_C_T   rs2532404  KANSL1 glut_neuron False     5     0.00
+ 12_40208963_C_T   rs6581593   LRRK2   microglia  True     3     0.33
+ 14_92472038_T_C  rs36026988    RIN3   microglia  True     1     0.00
+ 16_19699380_A_G   rs9935063   KNOP1   microglia False     1     0.00
+ 16_19700029_C_T  rs11646891  GPRC5B glut_neuron False     1     0.00
+ 17_45491562_T_A rs111392251 PLEKHM1 glut_neuron False     6     0.00
+ 17_45894091_G_C  rs76594404    MAPT glut_neuron  True    18     0.06
+ 17_45895867_C_T  rs76324150    MAPT glut_neuron False    18     0.06
+ 17_45897110_G_T  rs80346216    MAPT glut_neuron False    18     0.06
+ 17_46225515_C_T   rs2532404  KANSL1 glut_neuron False    18     0.06
  19_44950399_G_A  rs10423208   APOC1 glut_neuron False    11     0.00
  19_44954955_G_A rs117316645   APOC1 glut_neuron False    11     0.00
  1_207612944_A_G   rs6701713     CR1   microglia False     9     0.11
@@ -489,25 +490,25 @@ SC_GENE_EXPRESSION: 17 positive controls with a same-gene background (median 5 v
   8_27608664_T_C   rs1532277     CLU glut_neuron False    13     0.08
   8_27611345_C_G   rs9331888     CLU glut_neuron False    13     0.08
 
-RNA_SEQ: 17 positive controls with a same-gene background (median 5 variants each)
-  expected cell first: 8/17 = 0.47; same-gene background rate 0.17 (expected 2.9 hits, p=0.0005)
+RNA_SEQ: 25 positive controls with a same-gene background (median 5 variants each)
+  expected cell first: 11/25 = 0.44; same-gene background rate 0.33 (expected 8.1 hits, p=0.066)
       variant_id        rsid    gene    expected  top1  n_bg  bg_top1
 10_119651405_C_T rs144814361    BAG3   da_neuron  True     3     1.00
  10_80491788_C_A   rs7922621 TSPAN14   microglia False     0      NaN
- 11_47546792_C_G  rs10838726   CELF1   microglia False     0      NaN
- 11_47767530_T_G  rs12223593   FNBP4 glut_neuron False     0      NaN
- 11_60169506_A_G    rs667897  MS4A4E   microglia  True     0      NaN
- 11_60251677_C_T    rs636317  MS4A4E   microglia  True     0      NaN
+ 11_47546792_C_G  rs10838726   CELF1   microglia False     4     0.25
+ 11_47767530_T_G  rs12223593   FNBP4 glut_neuron False     4     0.25
+ 11_60169506_A_G    rs667897  MS4A4E   microglia  True     1     1.00
+ 11_60251677_C_T    rs636317  MS4A4E   microglia  True     1     1.00
  11_86156833_A_G  rs10792832  PICALM   microglia  True    11     0.36
- 12_40208963_C_T   rs6581593   LRRK2   microglia  True     2     0.00
- 14_92472038_T_C  rs36026988    RIN3   microglia False     0      NaN
- 16_19699380_A_G   rs9935063   KNOP1   microglia False     0      NaN
- 16_19700029_C_T  rs11646891  GPRC5B glut_neuron False     0      NaN
- 17_45491562_T_A rs111392251 PLEKHM1 glut_neuron  True     0      NaN
- 17_45894091_G_C  rs76594404    MAPT glut_neuron  True     5     0.00
- 17_45895867_C_T  rs76324150    MAPT glut_neuron False     5     0.00
- 17_45897110_G_T  rs80346216    MAPT glut_neuron False     5     0.00
- 17_46225515_C_T   rs2532404  KANSL1 glut_neuron False     5     0.00
+ 12_40208963_C_T   rs6581593   LRRK2   microglia  True     3     0.33
+ 14_92472038_T_C  rs36026988    RIN3   microglia False     1     0.00
+ 16_19699380_A_G   rs9935063   KNOP1   microglia False     1     1.00
+ 16_19700029_C_T  rs11646891  GPRC5B glut_neuron False     1     1.00
+ 17_45491562_T_A rs111392251 PLEKHM1 glut_neuron  True     6     0.00
+ 17_45894091_G_C  rs76594404    MAPT glut_neuron  True    18     0.11
+ 17_45895867_C_T  rs76324150    MAPT glut_neuron False    18     0.11
+ 17_45897110_G_T  rs80346216    MAPT glut_neuron False    18     0.11
+ 17_46225515_C_T   rs2532404  KANSL1 glut_neuron False    19     0.11
  19_44950399_G_A  rs10423208   APOC1 glut_neuron False    11     0.18
  19_44954955_G_A rs117316645   APOC1 glut_neuron False    11     0.18
  1_207612944_A_G   rs6701713     CR1   microglia False     9     0.33

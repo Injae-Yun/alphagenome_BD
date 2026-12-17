@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest, spearmanr, wilcoxon
+from scipy.stats import binomtest, fisher_exact, spearmanr, wilcoxon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from agbd.ag2 import BRAIN, CONDITIONS, load_cache
@@ -92,19 +92,27 @@ for panel_name, sub_a in scored_assoc.groupby('panel'):
     vc = sub_a[['variant_id', 'expected_condition', 'pip']].drop_duplicates(['variant_id', 'expected_condition'])
     print(f'\nPanel: {panel_name} (n={len(vc)} variant-cell pairs, {vc.variant_id.nunique()} unique variants)')
     for out in ['SC_ATAC'] + EXPR:
-        pcts = []
+        pcts, liv_pcts = [], []
+        liv_ref = bg_max.xs(('hepatocyte', out), level=('cell', 'output_type')).to_numpy()
         for r in vc.itertuples():
             key = (r.variant_id, r.expected_condition, out)
             if key in t3_max.index:
                 val = t3_max.loc[key]
                 ref = bg_max.xs((r.expected_condition, out), level=('cell', 'output_type')).to_numpy()
                 pcts.append(float((ref < val).mean()))
+            lkey = (r.variant_id, 'hepatocyte', out)
+            if lkey in t3_max.index:
+                liv_pcts.append(float((liv_ref < t3_max.loc[lkey]).mean()))
         pcts = np.asarray(pcts)
+        liv_pcts = np.asarray(liv_pcts)
         if len(pcts) >= 6:
             w = wilcoxon(pcts - 0.5, alternative='greater').pvalue
+            liv_auroc = float(np.mean(liv_pcts)) if len(liv_pcts) else np.nan
             print(f'  AG2 {out:20s} in expected cell (n={len(pcts):3d}): '
-                  f'median pctile={np.median(pcts):.3f}, >90th={np.mean(pcts > 0.9):.3f}, Wilcoxon p={w:.3g}')
+                  f'AUROC(=mean pctile)={np.mean(pcts):.3f}, median={np.median(pcts):.3f}, '
+                  f'>90th={np.mean(pcts > 0.9):.3f}, Wilcoxon p={w:.3g} | hepatocyte AUROC={liv_auroc:.3f}')
             s1_rows.append(dict(panel=panel_name, model='AG2', score=out, n=len(pcts),
+                                auroc=float(np.mean(pcts)), hepatocyte_auroc=liv_auroc,
                                 median_pctile=np.median(pcts), frac_gt90=np.mean(pcts > 0.9), wilcoxon_p=w))
 
 # AG1 / Atlas comparison on the exact same unique variants per panel
@@ -132,8 +140,10 @@ if atlas_t3_path.exists() and any(p.exists() for p in atlas_bg_paths):
                 pcts = pctile_of(vals, ref)
                 w = wilcoxon(pcts - 0.5, alternative='greater').pvalue
                 print(f'    AG1 {col:20s} (n={len(pcts):3d}): '
-                      f'median pctile={np.median(pcts):.3f}, >90th={np.mean(pcts > 0.9):.3f}, Wilcoxon p={w:.3g}')
+                      f'AUROC(=mean pctile)={np.mean(pcts):.3f}, median={np.median(pcts):.3f}, '
+                      f'>90th={np.mean(pcts > 0.9):.3f}, Wilcoxon p={w:.3g}')
                 s1_rows.append(dict(panel=panel_name, model='AG1', score=col, n=len(pcts),
+                                    auroc=float(np.mean(pcts)), hepatocyte_auroc=np.nan,
                                     median_pctile=np.median(pcts), frac_gt90=np.mean(pcts > 0.9), wilcoxon_p=w))
 
 # ======================================================================================
@@ -227,14 +237,24 @@ for out in EXPR:
         med_b = g.signed.abs().median()
         med_l = g.hepatocyte_signed.abs().median()
         ratio = med_b / med_l if med_l and med_l > 0 else np.nan
+        # Paired McNemar (brain vs hepatocyte sign on the exact same rows) & paired Wilcoxon (|LFC|)
+        gp = g.dropna(subset=['sign_ok', 'liv_sign_ok'])
+        b_ok = gp.sign_ok.astype(bool).to_numpy()
+        l_ok = gp.liv_sign_ok.astype(bool).to_numpy()
+        b_only, l_only = int((b_ok & ~l_ok).sum()), int((~b_ok & l_ok).sum())
+        mc_all = binomtest(b_only, b_only + l_only, 0.5, alternative='greater').pvalue if (b_only + l_only) else 1.0
+        w_amp = wilcoxon(gp.signed.abs() - gp.hepatocyte_signed.abs(), alternative='greater').pvalue if len(gp) >= 6 else np.nan
+
         r0 = fmt_binom(f'{panel_name}: ALL expression sign', g.sign_ok,
                        f'  | Spearman r={rho.statistic:.3f} (p={rho.pvalue:.3g})')
         if r0:
             s2_summary.append(dict(output=out, panel=panel_name, **r0, spearman_r=rho.statistic,
-                                   med_abs_brain=med_b, med_abs_liver=med_l))
+                                   med_abs_brain=med_b, med_abs_liver=med_l,
+                                   paired_mcnemar_vs_liver_p=mc_all, paired_wilcoxon_amp_p=w_amp))
         fmt_binom(f'{panel_name}: local chromatin (SC_ATAC) sign', g.atac_sign_ok)
         fmt_binom(f'{panel_name}: hepatocyte control raw sign', g.liv_sign_ok,
-                  f'  | median |signed| brain={med_b:.4f} vs liver={med_l:.4f} ({ratio:.2f}x)')
+                  f'  | paired McNemar p={mc_all:.3g} [brain_only={b_only}, liv_only={l_only}]; '
+                  f'median |signed| brain={med_b:.4f} vs liver={med_l:.4f} ({ratio:.2f}x, Wilcoxon p={w_amp:.3g})')
 
         # Per cell type breakdown
         for c, gc in g.groupby('expected_condition'):
@@ -242,9 +262,22 @@ for out in EXPR:
             if rc:
                 s2_summary.append(dict(output=out, panel=panel_name, **rc))
 
-        # TSS distance & predicted effect magnitude breakdown (Drusinsky & Pollard 2026 check)
-        r_prox = fmt_binom(f'  proximal (TSS <= 25 kb)', g[g.tss_distance <= 25_000].sign_ok)
-        r_dist = fmt_binom(f'  distal   (TSS >  25 kb)', g[g.tss_distance > 25_000].sign_ok)
+        # TSS distance & predicted effect magnitude breakdown (with direct Fisher & paired McNemar tests)
+        g_prox = g[g.tss_distance <= 25_000]
+        g_dist = g[g.tss_distance > 25_000]
+        f_prox_dist = np.nan
+        if len(g_prox) and len(g_dist):
+            kp, kd = int(g_prox.sign_ok.sum()), int(g_dist.sign_ok.sum())
+            f_prox_dist = fisher_exact([[kp, len(g_prox) - kp], [kd, len(g_dist) - kd]], alternative='greater').pvalue
+        gpp = g_prox.dropna(subset=['sign_ok', 'liv_sign_ok'])
+        mc_prox = np.nan
+        if len(gpp):
+            bp_o = int((gpp.sign_ok.astype(bool) & ~gpp.liv_sign_ok.astype(bool)).sum())
+            lp_o = int((~gpp.sign_ok.astype(bool) & gpp.liv_sign_ok.astype(bool)).sum())
+            mc_prox = binomtest(bp_o, bp_o + lp_o, 0.5, alternative='greater').pvalue if (bp_o + lp_o) else 1.0
+        r_prox = fmt_binom(f'  proximal (TSS <= 25 kb)', g_prox.sign_ok,
+                           f'  | vs distal Fisher p={f_prox_dist:.3g}; vs liver McNemar p={mc_prox:.3g}')
+        r_dist = fmt_binom(f'  distal   (TSS >  25 kb)', g_dist.sign_ok)
         hi_pred = g[g.signed.abs() >= g.signed.abs().median()]
         lo_pred = g[g.signed.abs() < g.signed.abs().median()]
         r_hi = fmt_binom(f'  top-50% |predicted LFC| (>= {g.signed.abs().median():.4f})', hi_pred.sign_ok)
@@ -253,15 +286,22 @@ for out in EXPR:
             if rx:
                 s2_summary.append(dict(output=out, panel=panel_name, **rx))
 
-        # GWAS PIP stratification for adpd_gwas_eqtl
+        # GWAS PIP stratification & locus-deduplicated (1-per-study_locus_id) check for adpd_gwas_eqtl
         if panel_name == 'adpd_gwas_eqtl':
-            for label, mask in [
-                ('  GWAS fine-mapped PIP >= 0.50 (causal-enriched)', g.pip >= 0.50),
-                ('  GWAS fine-mapped PIP >= 0.10', g.pip >= 0.10),
-                ('  GWAS fine-mapped PIP <  0.10 (LD-tagged)', g.pip < 0.10),
-                ('  Distinct locus (>25 kb from other cells top SNP)', g.min_dist_other4_top_bp > 25_000),
+            g_dedup = g.sort_values(['pip', 'Random_Z'], ascending=[False, False]).drop_duplicates('study_locus_id')
+            g_dist_dedup = (g[g.min_dist_other4_top_bp > 25_000]
+                            .sort_values(['pip', 'Random_Z'], ascending=[False, False])
+                            .drop_duplicates('study_locus_id'))
+            for label, sub_g in [
+                ('  Locus-deduplicated ALL (1 per study_locus_id)', g_dedup.sign_ok),
+                ('  Locus-deduplicated local chromatin (SC_ATAC)', g_dedup.atac_sign_ok),
+                ('  Locus-deduplicated distinct-locus (>25 kb)', g_dist_dedup.sign_ok),
+                ('  GWAS fine-mapped PIP >= 0.50 (causal-enriched)', g[g.pip >= 0.50].sign_ok),
+                ('  GWAS fine-mapped PIP >= 0.10', g[g.pip >= 0.10].sign_ok),
+                ('  GWAS fine-mapped PIP <  0.10 (LD-tagged)', g[g.pip < 0.10].sign_ok),
+                ('  Distinct locus (>25 kb, all rows)', g[g.min_dist_other4_top_bp > 25_000].sign_ok),
             ]:
-                rp = fmt_binom(label, g[mask].sign_ok)
+                rp = fmt_binom(label, sub_g)
                 if rp:
                     s2_summary.append(dict(output=out, panel=panel_name, **rp))
 
@@ -380,6 +420,42 @@ for set_label, sub_a in s3_sets:
             s3_summary.append(dict(cohort=set_label, output=out_label, cell=c_name,
                                    n=int(cr['size']), top1=float(cr['mean']),
                                    null_top1=float(cr['bg_top1']), perm_p=np.nan, mean_rank=np.nan))
+
+# ======================================================================================
+# S3b. Same-gene control: does expected cell win even under non-eQTL neighbor variants?
+# ======================================================================================
+print('\n' + '=' * 110)
+print('S3b. Same-gene control: expected cell ranked first for the SAME target gene under non-eQTL background variants')
+print('=' * 110)
+all5_cache = (raw[raw.variant_key.isin(full_vids) & raw.cell.isin(BRAIN) & (raw.output_type == 'SC_GENE_EXPRESSION')]
+              .assign(a=lambda x: x.raw_score.abs())
+              .groupby(['variant_key', 'ensg', 'cell']).a.max().unstack('cell').dropna())
+rng_sg = np.random.default_rng(1)
+for label_sg, sub_sg in [
+    ('cell_dominant_eqtl', scored_assoc[scored_assoc.panel == 'cell_dominant_eqtl']),
+    ('adpd_gwas_eqtl (distinct-locus >25 kb)',
+     scored_assoc[(scored_assoc.panel == 'adpd_gwas_eqtl') & (scored_assoc.min_dist_other4_top_bp > 25_000)]),
+]:
+    ded = sub_sg.drop_duplicates(['variant_id', 'ensg'])
+    rows_sg = []
+    for r in ded.itertuples():
+        if (r.variant_id, r.ensg) not in all5_cache.index:
+            continue
+        obs_top = bool(all5_cache.loc[(r.variant_id, r.ensg)].idxmax() == r.expected_condition)
+        others = all5_cache.xs(r.ensg, level='ensg')
+        others = others[others.index.isin(bg_ids)]
+        if len(others):
+            rows_sg.append(dict(gene=r.gene_name, expected=r.expected_condition, obs_top=obs_top,
+                                n_bg=len(others), bg_top1=float((others.idxmax(axis=1) == r.expected_condition).mean())))
+    sg_df = pd.DataFrame(rows_sg)
+    if sg_df.empty:
+        print(f'  {label_sg}: 0 genes have non-eQTL neighbor variants in cache')
+        continue
+    obs_hits = int(sg_df.obs_top.sum())
+    sim_hits = (rng_sg.random((N_PERM, len(sg_df))) < sg_df.bg_top1.to_numpy()).sum(axis=1)
+    p_sg = float((1 + (sim_hits >= obs_hits).sum()) / (1 + N_PERM))
+    print(f'  {label_sg}: {len(sg_df)}/{len(ded)} pairs have non-eQTL neighbor variants (median {int(sg_df.n_bg.median())} each) -> '
+          f'expected cell first {obs_hits}/{len(sg_df)} ({obs_hits / len(sg_df):.3f}) vs same-gene bg {sg_df.bg_top1.mean():.3f} (perm p={p_sg:.3g})')
 
 (ROOT / 'results').mkdir(exist_ok=True)
 pd.DataFrame(s1_rows).round(4).to_csv(ROOT / 'results' / 'tier3_eqtl_effect_size.csv', index=False)

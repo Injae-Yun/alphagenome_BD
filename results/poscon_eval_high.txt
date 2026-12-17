@@ -1,37 +1,37 @@
 positive controls: 4 scored, 0 not yet scored
   by disease: {'PD': 2, 'AD': 2} | by readout: {'gene_expression': 4} | by grade: {'A': 4} | with a brain cell: 4
-background: 291 variants with all conditions
+background: 365 variants with all conditions
 
 ==============================================================================================================
 S1. Effect size: percentile of max |score| within the background
 ==============================================================================================================
 
 SC_ATAC:
-  in the published cell (n=4): median percentile 0.94, above the background 90th percentile 0.50
-  brain max (n=4): median percentile 0.97, above 0.9 0.75
+  in the published cell (n=4): AUROC(=mean pctile)=0.919, median pctile=0.94, >90th=0.50 | hepatocyte AUROC=0.804, median=0.80
+  brain max (n=4): AUROC(=mean pctile)=0.945, median pctile=0.97, >90th=0.75
       rsid disease target_gene expected_condition  brainmax  pctile_brainmax  pctile_in_cell
-  rs356182      PD        SNCA          da_neuron     1.046            0.986           0.993
-rs10792832      AD      PICALM          microglia     0.731            0.973           0.983
- rs7922621      AD     TSPAN14          microglia     0.464            0.959           0.893
-  rs356168      PD        SNCA        glut_neuron     0.116            0.842           0.784
+  rs356182      PD        SNCA          da_neuron     1.046            0.986           0.995
+rs10792832      AD      PICALM          microglia     0.731            0.975           0.986
+ rs7922621      AD     TSPAN14          microglia     0.464            0.964           0.899
+  rs356168      PD        SNCA        glut_neuron     0.116            0.855           0.797
 
 SC_GENE_EXPRESSION:
-  in the published cell (n=4): median percentile 0.60, above the background 90th percentile 0.50
-  brain max (n=4): median percentile 0.81, above 0.9 0.25
+  in the published cell (n=4): AUROC(=mean pctile)=0.560, median pctile=0.60, >90th=0.50 | hepatocyte AUROC=0.458, median=0.44
+  brain max (n=4): AUROC(=mean pctile)=0.664, median pctile=0.82, >90th=0.50
       rsid disease target_gene expected_condition  brainmax  pctile_brainmax  pctile_in_cell
-  rs356182      PD        SNCA          da_neuron     0.112            0.918           0.973
-rs10792832      AD      PICALM          microglia     0.081            0.890           0.928
- rs7922621      AD     TSPAN14          microglia     0.035            0.729           0.275
-  rs356168      PD        SNCA        glut_neuron     0.015            0.096           0.079
+  rs356182      PD        SNCA          da_neuron     0.112            0.929           0.970
+rs10792832      AD      PICALM          microglia     0.081            0.901           0.934
+ rs7922621      AD     TSPAN14          microglia     0.035            0.734           0.263
+  rs356168      PD        SNCA        glut_neuron     0.015            0.090           0.071
 
 RNA_SEQ:
-  in the published cell (n=4): median percentile 0.87, above the background 90th percentile 0.50
-  brain max (n=4): median percentile 0.79, above 0.9 0.25
+  in the published cell (n=4): AUROC(=mean pctile)=0.706, median pctile=0.88, >90th=0.50 | hepatocyte AUROC=0.646, median=0.62
+  brain max (n=4): AUROC(=mean pctile)=0.780, median pctile=0.80, >90th=0.50
       rsid disease target_gene expected_condition  brainmax  pctile_brainmax  pctile_in_cell
-rs10792832      AD      PICALM          microglia     0.048            0.935           0.948
-  rs356182      PD        SNCA          da_neuron     0.027            0.887           0.959
- rs7922621      AD     TSPAN14          microglia     0.006            0.691           0.801
-  rs356168      PD        SNCA        glut_neuron     0.005            0.567           0.100
+rs10792832      AD      PICALM          microglia     0.048            0.940           0.953
+  rs356182      PD        SNCA          da_neuron     0.027            0.901           0.962
+ rs7922621      AD     TSPAN14          microglia     0.006            0.707           0.816
+  rs356168      PD        SNCA        glut_neuron     0.005            0.573           0.093
 
 --------------------------------------------------------------------------------------------------------------
 S1b. AG1/Atlas on the same variants (background: 3606 AD/PD credible-set variants)
@@ -42,13 +42,14 @@ rs356168           0.867             0.962          0.898           0.911       
 rs356182           0.961             0.094          0.828           0.978             0.992          0.985
 rs7922621          0.961             0.951          0.990           0.995             0.996          0.996
 rs10792832         0.981             0.938          0.996           0.981             0.980          0.989
-median percentile per score:
-avi_quantile        0.961
-rna_seq_maxq_all    0.945
-cage_maxq_all       0.944
-dnase_maxq_all      0.979
-dnase_maxq_brain    0.986
-atac_maxq_all       0.987
+AUROC (=mean percentile) and median percentile per score:
+                  auroc_mean_pctile  median_pctile
+avi_quantile                  0.942          0.961
+rna_seq_maxq_all              0.736          0.945
+cage_maxq_all                 0.928          0.944
+dnase_maxq_all                0.966          0.979
+dnase_maxq_brain              0.982          0.986
+atac_maxq_all                 0.983          0.987
   (0 variants without Atlas scores)
 
 ==============================================================================================================
@@ -68,7 +69,7 @@ rs10792832      AD      PICALM   microglia -0.0303      -0.7308   gene_expressio
   Primary Grade A+B clean (excl. isoform/bulk disputed, on RNA_SEQ): 3/3 (1.00) match
   Primary Grade A+B local chromatin sign (tested on scATAC): 4/4 (1.00) match
   Combined A+B+C (gene_expression, tested on RNA_SEQ): 3/4 (0.75) match
-  (liver control, Grade A+B expression rows: 4/4 raw sign match; median |signed| test_cell=0.0082 vs hepatocyte=0.0028)
+  (liver control, Grade A+B expression rows: 4/4 raw sign match, paired McNemar p=1 [brain_only=0, liv_only=1]; median |signed| test_cell=0.0082 vs hepatocyte=0.0028, paired Wilcoxon p=nan)
 
 SC_GENE_EXPRESSION in the test cell (n=4):
       rsid disease target_gene        cell  signed  atac_signed direction_readout direction_grade           direction_flag  expected_sign  sign_ok  rank  n_genes  gene_pctile  dist_rank  tss_distance
@@ -83,18 +84,18 @@ rs10792832      AD      PICALM   microglia -0.0349      -0.7308   gene_expressio
   Primary Grade A+B clean (excl. isoform/bulk disputed, on SC_GENE_EXPRESSION): 3/3 (1.00) match
   Primary Grade A+B local chromatin sign (tested on scATAC): 4/4 (1.00) match
   Combined A+B+C (gene_expression, tested on SC_GENE_EXPRESSION): 4/4 (1.00) match
-  (liver control, Grade A+B expression rows: 3/4 raw sign match; median |signed| test_cell=0.0101 vs hepatocyte=0.0042)
+  (liver control, Grade A+B expression rows: 3/4 raw sign match, paired McNemar p=0.5 [brain_only=1, liv_only=0]; median |signed| test_cell=0.0101 vs hepatocyte=0.0042, paired Wilcoxon p=nan)
 
 ==============================================================================================================
 S3. Cell specificity: rank of the expected cell among the five brain conditions
 ==============================================================================================================
 
-SC_ATAC: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.25, permutation p=0.255)
+SC_ATAC: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.24, permutation p=0.247)
   mean rank 2.00 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
              n  top1  background_top1
 expected                             
-da_neuron    1   1.0             0.36
+da_neuron    1   1.0             0.35
 glut_neuron  1   0.0             0.19
 microglia    2   0.5             0.21
       rsid disease    expected  rank  top_cell
@@ -103,27 +104,27 @@ rs10792832      AD   microglia   1.0 microglia
  rs7922621      AD   microglia   2.0 astrocyte
   rs356168      PD glut_neuron   4.0 da_neuron
 
-SC_ATAC_OBS: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.23, permutation p=0.234)
+SC_ATAC_OBS: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.24, permutation p=0.227)
   mean rank 2.00 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
              n  top1  background_top1
 expected                             
-da_neuron    1   1.0             0.37
-glut_neuron  1   0.0             0.20
-microglia    2   0.5             0.19
+da_neuron    1   1.0             0.35
+glut_neuron  1   0.0             0.21
+microglia    2   0.5             0.20
       rsid disease    expected  rank  top_cell
 rs10792832      AD   microglia   1.0 microglia
   rs356182      PD   da_neuron   1.0 da_neuron
  rs7922621      AD   microglia   2.0 astrocyte
   rs356168      PD glut_neuron   4.0 da_neuron
 
-SC_GENE_EXPRESSION: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.20, permutation p=0.182)
+SC_GENE_EXPRESSION: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.20, permutation p=0.184)
   mean rank 2.25 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
              n  top1  background_top1
 expected                             
-da_neuron    1   1.0             0.20
-glut_neuron  1   0.0             0.22
+da_neuron    1   1.0             0.19
+glut_neuron  1   0.0             0.23
 microglia    2   0.5             0.20
       rsid disease    expected  rank  top_cell
 rs10792832      AD   microglia   1.0 microglia
@@ -131,21 +132,21 @@ rs10792832      AD   microglia   1.0 microglia
  rs7922621      AD   microglia   2.0 astrocyte
   rs356168      PD glut_neuron   5.0 astrocyte
 
-RNA_SEQ: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.20, permutation p=0.178)
+RNA_SEQ: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.20, permutation p=0.18)
   mean rank 2.25 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
              n  top1  background_top1
 expected                             
-da_neuron    1   1.0             0.13
-glut_neuron  1   0.0             0.17
-microglia    2   0.5             0.25
+da_neuron    1   1.0             0.12
+glut_neuron  1   0.0             0.16
+microglia    2   0.5             0.28
       rsid disease    expected  rank  top_cell
 rs10792832      AD   microglia   1.0 microglia
   rs356182      PD   da_neuron   1.0 da_neuron
  rs7922621      AD   microglia   2.0 astrocyte
   rs356168      PD glut_neuron   5.0 da_neuron
 
-SC_GENE_EXPRESSION_OBS: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.21, permutation p=0.2)
+SC_GENE_EXPRESSION_OBS: n=4 variants, expected cell ranked first in 0.50 (background with the same cell mix: 0.22, permutation p=0.197)
   mean rank 2.25 of 5 (null 3.00)
   by expected cell (n, fraction ranked first, background rate for that cell):
              n  top1  background_top1

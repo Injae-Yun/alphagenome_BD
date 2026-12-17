@@ -33,6 +33,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import binomtest, fisher_exact
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from agbd.ag2 import CONDITIONS, load_cache
@@ -227,10 +228,16 @@ for out_t in ['SC_GENE_EXPRESSION', 'SC_GENE_EXPRESSION_OBS', 'RNA_SEQ']:
             per_cell[c] = (int(sum(m)), len(m), float(np.mean(m)) if m else np.nan)
             bg_cell[c] = float((bgr[:, cidx[c]] == 1).mean())
 
+        ext_hits, ext_n, ext_rate = per_cell['glut_neuron']
+        ext_p_unif = binomtest(ext_hits, ext_n, 0.25, alternative='greater').pvalue if ext_n else np.nan
+        bg_hits = int(round(bg_cell['glut_neuron'] * len(bgr)))
+        ext_p_bg = fisher_exact([[ext_hits, ext_n - ext_hits], [bg_hits, len(bgr) - bg_hits]],
+                                alternative='greater').pvalue if ext_n else np.nan
         print(f'  {arm_name}')
         print(f'    Overall 4-DLPFC top-1 = {top1:.3f} vs null {null_top.mean():.3f} (perm p={perm_p:.3g}) | '
               + ' | '.join(f'{c}: {per_cell[c][0]}/{per_cell[c][1]} ({per_cell[c][2]:.2f}, bg {bg_cell[c]:.2f})'
-                           for c in DLPFC4))
+                           for c in DLPFC4)
+              + f'  [glut p_unif={ext_p_unif:.3g}, p_vs_bg={ext_p_bg:.3g}]')
         for c in DLPFC4 + ['ALL']:
             if c == 'ALL':
                 ablation_rows.append(dict(output=out_t, arm=arm_name, cell='ALL', n=len(obs_rank),
@@ -253,7 +260,8 @@ for out_t in ['SC_GENE_EXPRESSION', 'SC_GENE_EXPRESSION_OBS', 'RNA_SEQ']:
                     oks.append(int(np.sign(val) == r.expected_sign))
                     mags.append(abs(float(val)))
         if oks:
-            print(f'    {cname:18s}: sign {sum(oks):2d}/{len(oks):<2d} ({np.mean(oks):.3f}), '
+            bp = binomtest(sum(oks), len(oks), 0.5, alternative='greater').pvalue
+            print(f'    {cname:18s}: sign {sum(oks):2d}/{len(oks):<2d} ({np.mean(oks):.3f}, binom p={bp:.3g}), '
                   f'median |LFC|={np.median(mags):.5f}')
 
 # Also check genomic architecture differences across the 4 cell types in cell_dominant_eqtl & adpd_gwas_eqtl!
